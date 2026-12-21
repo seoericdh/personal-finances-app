@@ -12,9 +12,9 @@ Every group starts with tests that fail for the expected reason. It ends with Pl
 ## 2. Import and account list
 
 - [ ] 2.1 Confirm the column names, date format and card signs with the owner, using a real export that stays out of the repository
-- [ ] 2.2 Create made-up CSV files for valid, repeated, corrected and unusable imports, including repeated rows within one file and balances near midnight UTC
-- [ ] 2.3 Write failing tests for all `balance-import` scenarios, except the chart results in "Past balance is corrected"
-- [ ] 2.4 Write failing tests for listing accounts, card labels, unclassified accounts and out-of-date balances
+- [x] 2.2 Create made-up CSV files for valid, repeated, corrected and unusable imports, including repeated rows within one file and balances near midnight UTC
+- [x] 2.3 Write failing tests for all `balance-import` scenarios, except the chart results in "Past balance is corrected"
+- [x] 2.4 Write failing tests for listing accounts, card labels, unclassified accounts and out-of-date balances
 - [ ] 2.5 Build the import, the saved balances and the Import tab
 - [ ] 2.6 Build the Accounts list with its labels and flags
 - [ ] 2.7 Verify the scenarios in Playwright and review screenshots of both tabs

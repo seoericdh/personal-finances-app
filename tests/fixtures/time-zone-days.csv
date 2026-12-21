@@ -1,0 +1,4 @@
+,Date,Time,Account,Account #,Account ID,Balance ID,Institution,Balance,Month,Week,Type,Class,Account Status,Date Added,Source
+,3/19/26,3:00 AM,Evening Account,0000,acct-evening,bal-0023,Sample Bank,"$1,000.00",3/1/26,3/15/26,checking,Asset,ACTIVE,3/19/2026,Test
+,3/19/26,3:00 PM,Daytime Account,0000,acct-daytime,bal-0024,Sample Bank,"$2,000.00",3/1/26,3/15/26,checking,Asset,ACTIVE,3/19/2026,Test
+,3/19/26,,Manual Account,0000,acct-manual,bal-0025,Sample Bank,"$3,000.00",3/1/26,3/15/26,checking,Asset,ACTIVE,3/19/2026,Test
