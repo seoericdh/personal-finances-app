@@ -47,13 +47,17 @@ export async function expectImportResult(
   );
 }
 
+const LEFT_EDGE_INSET = 1;
+const RIGHT_EDGE_INSET = 0.1;
+
 export async function hoverChartDay(
   page: Page,
   index: number,
   dayCount: number,
+  chartTestId = "net-worth-chart",
 ) {
   const plot = page
-    .getByTestId("net-worth-chart")
+    .getByTestId(chartTestId)
     .locator(".recharts-cartesian-grid");
   const box = await plot.boundingBox();
   if (!box) {
@@ -61,8 +65,8 @@ export async function hoverChartDay(
   }
   const share = dayCount === 1 ? 0 : index / (dayCount - 1);
   const x = Math.min(
-    Math.max(box.x + box.width * share, box.x + 1),
-    box.x + box.width - 1,
+    Math.max(box.x + box.width * share, box.x + LEFT_EDGE_INSET),
+    box.x + box.width - RIGHT_EDGE_INSET,
   );
   const y = box.y + box.height / 2;
   await page.mouse.move(x - 8, y);

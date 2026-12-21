@@ -1,0 +1,6 @@
+,Date,Time,Account,Account #,Account ID,Balance ID,Institution,Balance,Month,Week,Type,Class,Account Status,Date Added,Source
+,9/20/25,5:00 PM,Test Checking,0000,acct-checking,bal-0078,Sample Bank,"$3,000.00",9/1/25,9/14/25,checking,Asset,ACTIVE,9/20/2025,Test
+,12/20/25,5:00 PM,Test Checking,0000,acct-checking,bal-0079,Sample Bank,"$4,000.00",12/1/25,12/14/25,checking,Asset,ACTIVE,12/20/2025,Test
+,3/18/26,5:00 PM,Test Checking,0000,acct-checking,bal-0080,Sample Bank,"$5,000.00",3/1/26,3/15/26,checking,Asset,ACTIVE,3/18/2026,Test
+,11/1/25,5:00 PM,Test Brokerage,0000,acct-brokerage,bal-0081,Sample Brokerage,"$20,000.00",11/1/25,10/26/25,brokerage,Asset,ACTIVE,11/1/2025,Test
+,3/18/26,5:00 PM,Test Brokerage,0000,acct-brokerage,bal-0082,Sample Brokerage,"$20,000.00",3/1/26,3/15/26,brokerage,Asset,ACTIVE,3/18/2026,Test
