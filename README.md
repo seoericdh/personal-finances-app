@@ -38,7 +38,7 @@ Browser tests: `npm run test:e2e`. They run in a fixed time zone (UTC-5) with th
 - `npm run test:e2e`: runs the Playwright browser tests
 - `npm run typecheck`: checks the TypeScript types
 - A Claude Code hook (`.claude/hooks/check-file.sh`) runs both on every file Claude edits, and sends any errors back to Claude to fix
-- A second hook (`.claude/hooks/run-tests.sh`) runs `npm test` when Claude tries to finish, and blocks it if any test fails
+- A second hook (`.claude/hooks/run-tests.sh`) runs the unit tests and the browser tests when Claude tries to finish, and blocks it if any test fails
 - A git pre-commit hook (`.githooks/pre-commit`) scans staged changes with [gitleaks](https://github.com/gitleaks/gitleaks) and blocks the commit if it finds a secret. Install it once with `brew install gitleaks`.
 - `npm run scan-secrets`: scans the whole git history for secrets
 
