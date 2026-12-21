@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Net worth mockup</title>
+<meta name="claude:search" content="A clickable design mockup of a personal net worth tracker with made-up figures. One huge net worth number sits above a large daily chart on a white page, with gains marked in light green and losses in light red. You can hover over days, change the date range, open accounts and preview an import. Similar to the Mint net worth page.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
+<style>
+:root{color-scheme:light;--mark:#ffe584;--up:#c9f2d3;--down:#ffd4d6;--wash:#f0eefa;--line:#7d70cf;--ink:#1c1440;--paper:#fff;--rule:#e4e1ec}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 Archivo,"Helvetica Neue",Arial,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:44px}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.app{min-height:100%;display:flex;flex-direction:column}
+nav,.pad,.ranges{padding-inline:max(16px,4vw)}
+nav{display:flex;gap:24px;padding-block:14px}
+nav{border-bottom:1px solid var(--rule)}
+nav button{padding:0;font-weight:500}
+nav button span,.ranges button span,.small b,.late{padding:3px 7px;border-radius:3px}
+nav button span,.ranges button span{margin-inline:-7px}
+nav button[aria-current=page]{font-weight:750}
+nav button[aria-current=page] span,.ranges button[aria-pressed=true] span{background:var(--mark)}
+.up{background:var(--up)}
+.down{background:var(--down)}
+.flat{background:var(--rule)}
+main{flex:1;display:flex;flex-direction:column}
+#overview{padding-top:clamp(20px,3vw,36px)}
+.worth{margin:0;font-size:clamp(68px,18.2vw,264px);font-weight:850;font-stretch:112%;line-height:.88;letter-spacing:-.045em;margin-left:-.04em}
+.small{margin:clamp(14px,2vw,26px) 0 0;display:flex;flex-wrap:wrap;gap:4px 24px;font-size:15px}
+.small b{font-weight:750}
+.extra{margin:4px 0 0;font-size:13px;display:flex;flex-wrap:wrap;gap:2px 20px}
+.link{min-height:0;padding:0;text-decoration:underline;text-underline-offset:3px}
+.chart{position:relative;flex:1;min-height:clamp(300px,46vh,560px);touch-action:pan-y}
+.chart svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.chart text{font:500 13px Archivo,Arial,sans-serif;fill:var(--ink)}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:#fff;padding:10px 14px;border-radius:4px;font-size:14px;line-height:1.4;white-space:nowrap}
+.tip strong{display:block;font-size:20px;font-weight:800}
+.ranges{display:flex;flex-wrap:wrap;gap:0 22px}
+.ranges button{padding:0;font-size:14px}
+.ranges button[aria-pressed=true]{font-weight:750}
+#overview .ranges{background:var(--wash)}
+.sheet{background:var(--paper);flex:1;padding-block:clamp(24px,4vw,52px)}
+.sheet>*{max-width:920px}
+h1{margin:0 0 24px;font-size:clamp(34px,5vw,52px);font-weight:850;font-stretch:112%;line-height:1.05;letter-spacing:-.025em}
+h2{margin:32px 0 4px;font-size:16px;font-weight:750;display:flex;justify-content:space-between}
+.row{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 16px;padding:14px 0;text-align:left;border-top:1px solid var(--rule)}
+.row strong{font-size:20px;font-weight:750}
+.row span:nth-child(even){text-align:right}
+.row small{font-size:14px}
+.late{box-shadow:inset 0 0 0 1.5px var(--ink);font-weight:600}
+.extra .link{box-shadow:inset 0 0 0 1.5px var(--ink);padding:1px 7px;border-radius:3px;text-decoration:none}
+.panel .chart{min-height:260px}
+.panel .ranges{padding-inline:7px}
+.total{display:flex;justify-content:space-between;border-top:3px solid var(--ink);margin-top:32px;padding-top:14px;font-size:22px;font-weight:800}
+.go{background:var(--ink);color:#fff;font-weight:700;padding:12px 24px;border-radius:4px}
+.go:hover{background:#35286e}
+.result{margin:28px 0 0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:12px 40px}
+.result b{display:block;font-size:40px;font-weight:850;line-height:1.1}
+.first{padding-block:clamp(40px,10vh,120px)}
+.first h1{max-width:12ch;font-size:clamp(44px,8vw,104px);line-height:.95}
+.first p{max-width:46ch;font-size:18px}
+footer{border-top:1px solid var(--rule);font-size:13px;display:flex;flex-wrap:wrap;gap:0 20px;align-items:center;padding:4px max(16px,4vw)}
+</style>
+</head>
+<body>
+<div class="app">
+<nav aria-label="Main">
+<button id="tab-overview" data-go="overview"><span>Overview</span></button>
+<button id="tab-accounts" data-go="accounts"><span>Accounts</span></button>
+<button id="tab-import" data-go="import"><span>Import</span></button>
+</nav>
+<main>
+<section id="overview" style="flex:1;display:flex;flex-direction:column">
+<div class="pad">
+<p class="worth" id="worth" aria-label="Net worth"></p>
+<p class="small" id="deltas"></p>
+<p class="extra" id="extra"></p>
+</div>
+<div class="chart" id="main-chart" tabindex="0" role="group" aria-label="Net worth by day. Use the left and right arrow keys to move between days."></div>
+<div class="ranges" id="main-ranges" role="group" aria-label="Date range"></div>
+</section>
+<section id="first" class="pad first" hidden>
+<h1>See where you stand</h1>
+<p>Import your balances from Tiller to see your net worth and how it changes each day.</p>
+<button class="go" data-go="import">Import balances</button>
+</section>
+<section id="accounts" class="pad sheet" hidden>
+<h1>Accounts</h1>
+<div id="list"></div>
+</section>
+<section id="import" class="pad sheet" hidden>
+<h1>Import balances</h1>
+<p>In Google Sheets, open the Balance History tab and download it as a CSV file. Then choose that file here.</p>
+<button class="go" id="choose">Choose CSV file</button>
+<div id="done" role="status"></div>
+</section>
+</main>
+<footer><span>Mockup with made-up figures. Today is set to December 20, 2026.</span><button class="link" id="toggle-first">Preview first visit</button><button class="link" id="toggle-dip">Preview a down month</button></footer>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const DAY=864e5,START=Date.UTC(2025,8,20),TODAY=Date.UTC(2026,11,20),COUNT=(TODAY-START)/DAY+1;
+const RANGES={"1 month":1,"3 months":3,"12 months":12,"All time":0};
+const money=n=>(n<0?"-":"")+"$"+Math.abs(Math.round(n)).toLocaleString("en-US");
+const when=(i,year)=>new Date(START+i*DAY).toLocaleDateString("en-US",{timeZone:"UTC",month:"short",day:"numeric",...(year&&{year:"numeric"})});
+const indexOf=(y,m,d)=>(Date.UTC(y,m,d)-START)/DAY;
+const NOV30=indexOf(2026,10,30),LAST=COUNT-1;
+const wave=i=>Math.sin(i/9)*170+Math.sin(i/23+1)*330+Math.sin(i/3.1)*70;
+const checking=[],card=[],spare=[],brokerage=[];
+for(let i=0;i<COUNT;i++){
+  const cycle=(i+4)%14;
+  checking.push(Math.round(4300+i*1.2+(cycle<1?900:900-cycle*62)+Math.sin(i/17)*180));
+  card.push(-Math.round(420+((i+12)%30)*38+Math.sin(i/5)*40));
+  spare.push(i<LAST-9?-Math.round(40+(i%30)*4):50);
+  brokerage.push(Math.round(12300+i*13.5+wave(i)-(i>150&&i<235?Math.sin((i-150)/85*Math.PI)*1500:0)));
+}
+const settle=(list,goal)=>{const miss=goal-list[LAST];for(let i=NOV30+1;i<COUNT;i++)list[i]+=Math.round(miss*(i-NOV30)/(LAST-NOV30))};
+settle(checking,5000);settle(card,-1550);
+const needNov=22900-checking[NOV30]-card[NOV30]-spare[NOV30]-brokerage[NOV30],needNow=20000-brokerage[LAST];
+for(let i=0;i<COUNT;i++)brokerage[i]+=Math.round(i<=NOV30?needNov*i/NOV30:needNov+(needNow-needNov)*(i-NOV30)/(LAST-NOV30));
+const accounts=[
+  {id:"checking",group:"Checking",name:"Everyday Checking",bank:"Harbor Bank",data:checking,date:LAST-1},
+  {id:"brokerage",group:"Brokerage",name:"Index Investments",bank:"Northside Invest",data:brokerage,date:LAST-1},
+  {id:"rewards",group:"Credit cards",name:"Rewards Card",bank:"Harbor Bank",data:card,date:LAST-1,card:true},
+  {id:"travel",group:"Credit cards",name:"Travel Card",bank:"Summit Credit",data:spare,date:LAST-9,card:true}
+];
+const assets=checking.map((v,i)=>v+brokerage[i]);
+const owed=card.map((v,i)=>-v-spare[i]);
+const worth=assets.map((v,i)=>v-owed[i]);
+const cardText=v=>v<0?money(-v)+" owed":money(v)+" credit";
+const firstDay=months=>{if(!months)return 0;const d=new Date(TODAY);return Math.max(0,indexOf(d.getUTCFullYear(),d.getUTCMonth()-months,d.getUTCDate()))};
+const change=(from,label)=>{const d=worth[LAST]-worth[from];const [kind,arrow]=d>0?["up","↑ "]:d<0?["down","↓ "]:["flat",""];return `<span><b class="${kind}">${arrow}${money(Math.abs(d))}</b> ${label}</span>`};
+const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+const redraws=[];
+function chart(box,ranges,data,options){
+  let range="12 months",picked=null,from=0,x,y;
+  const tip=document.createElement("div");tip.className="tip";tip.hidden=true;tip.setAttribute("role","status");
+  const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("aria-hidden","true");
+  box.replaceChildren(svg,tip);
+  ranges.innerHTML=Object.keys(RANGES).map(r=>`<button data-range="${r}"><span>${r}</span></button>`).join("");
+  function draw(){
+    const w=box.clientWidth,h=box.clientHeight;if(!w||!h)return;
+    from=firstDay(RANGES[range]);
+    const part=data.slice(from),low=Math.min(...part),high=Math.max(...part),gap=Math.max(1,high-low);
+    const top=options.big?h*.13:44,bottom=h-(options.big?h*.3:64),edge=options.big?Math.max(16,w*.04):12,right=w-edge-62;
+    x=i=>(i-from)/(LAST-from)*right;y=v=>bottom-(v-low)/gap*(bottom-top);
+    const line=part.map((v,i)=>`${i?"L":"M"}${x(i+from).toFixed(1)} ${y(v).toFixed(1)}`).join("");
+    const step=[100,200,250,500,1000,2000,2500,5000].find(s=>gap/s<=4)||10000;
+    let marks="";
+    for(let v=Math.ceil(low/step)*step;v<=high;v+=step)marks+=`<line x1="0" x2="${w}" y1="${y(v)}" y2="${y(v)}" stroke="var(--ink)" stroke-opacity=".16"/><text x="${w-edge}" y="${y(v)-6}" text-anchor="end">${money(v)}</text>`;
+    const ticks=w<600?3:6;let dates="";
+    for(let k=0;k<ticks;k++){const i=Math.round(from+(LAST-from)*(k+.5)/ticks);dates+=`<text x="${x(i)}" y="${h-14}" text-anchor="middle">${when(i,RANGES[range]===0)}</text>`}
+    const dot=picked??LAST;
+    svg.innerHTML=`${options.big?`<path d="${line}L${w} ${y(data[LAST])}V${h}H0Z" fill="var(--wash)"/>`:""}${marks}<path d="${line}" fill="none" stroke="var(--line)" stroke-width="${options.big?4:2.5}" stroke-linejoin="round"/>${dates}${picked===null?"":`<line x1="${x(dot)}" x2="${x(dot)}" y1="0" y2="${h-34}" stroke="var(--ink)" stroke-width="1.5"/>`}<circle cx="${x(dot)}" cy="${y(data[dot])}" r="${options.big?9:6}" fill="#fff" stroke="var(--line)" stroke-width="4"/>`;
+    ranges.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.range===range));
+    tip.hidden=picked===null;
+    if(picked!==null){
+      tip.innerHTML=options.tip(picked);
+      const left=x(picked)+18+tip.offsetWidth>w?x(picked)-18-tip.offsetWidth:x(picked)+18;
+      tip.style.left=Math.max(4,left)+"px";
+      tip.style.top=Math.max(4,Math.min(h-tip.offsetHeight-40,y(data[picked])-tip.offsetHeight-14))+"px";
+    }
+  }
+  const pick=i=>{picked=i===null?null:Math.max(from,Math.min(LAST,i));draw()};
+  const point=e=>{if(!x)draw();if(!x)return;const r=box.getBoundingClientRect();pick(Math.round(from+(e.clientX-r.left)/x(LAST)*(LAST-from)))};
+  box.onpointermove=point;box.onpointerdown=point;
+  box.onpointerleave=e=>{if(e.pointerType==="mouse")pick(null)};
+  box.onblur=()=>pick(null);
+  box.onkeydown=e=>{const move={ArrowLeft:-1,ArrowRight:1}[e.key];if(move){e.preventDefault();pick((picked??LAST)+move)}if(e.key==="Escape")pick(null)};
+  ranges.onclick=e=>{const r=e.target.closest("button")?.dataset.range;if(r){range=r;picked=null;draw();options.changed?.(r)}};
+  redraws.push(draw);
+  const watcher=new ResizeObserver(draw);watcher.observe(box);
+}
+
+let shown="12 months";
+function showDeltas(range){
+  shown=range;
+  const label=RANGES[range]?`in the last ${range.replace("1 month","month")}`:`since ${when(0,true)}`;
+  $("deltas").innerHTML=change(NOV30,"since the end of November")+change(firstDay(RANGES[range]),label);
+}
+showDeltas("12 months");
+const showExtra=()=>$("extra").innerHTML=`<span>${money(assets[LAST])} in assets</span><span>${money(owed[LAST])} owed</span><button class="link" data-go="accounts">1 balance is out of date</button>`;
+showExtra();
+chart($("main-chart"),$("main-ranges"),worth,{big:true,changed:showDeltas,tip:i=>`${when(i,true)}<strong>${money(worth[i])}</strong>${money(assets[i])} in assets<br>${money(owed[i])} owed`});
+
+$("list").innerHTML=["Checking","Brokerage","Credit cards"].map(g=>`<h2>${g}</h2>`+accounts.filter(a=>a.group===g).map(a=>{
+  const v=a.data[LAST],late=LAST-a.date>7;
+  return `<button class="row" id="row-${a.id}" aria-expanded="false" aria-controls="panel-${a.id}"><strong>${a.name}</strong><span><strong id="value-${a.id}">${a.card?cardText(v):money(v)}</strong></span><small>${a.bank}</small><span><small class="${late?"late":""}">${late?"Out of date, last updated ":"Updated "}${when(a.date)}</small></span></button><div class="panel" id="panel-${a.id}" hidden><div class="chart" tabindex="0" role="group" aria-label="${a.name} balance by day"></div><div class="ranges" role="group" aria-label="Date range"></div></div>`}).join("")).join("")+`<div class="total"><span>Net worth</span><span id="total">${money(worth[LAST])}</span></div>`;
+accounts.forEach(a=>{
+  const row=$("row-"+a.id),panel=$("panel-"+a.id);
+  const values=a.card?a.data.map(v=>-v):a.data;
+  chart(panel.children[0],panel.children[1],values,{tip:i=>`${when(i,true)}<strong>${a.card?cardText(a.data[i]):money(a.data[i])}</strong>`});
+  row.onclick=()=>{panel.hidden=!panel.hidden;row.setAttribute("aria-expanded",!panel.hidden)};
+});
+
+let empty=false;
+function show(){
+  const tab=["accounts","import"].find(t=>"#"+t===location.hash)||"overview";
+  $("overview").hidden=tab!=="overview"||empty;$("first").hidden=tab!=="overview"||!empty;
+  $("accounts").hidden=tab!=="accounts";$("import").hidden=tab!=="import";
+  document.querySelectorAll("nav button").forEach(b=>b.dataset.go===tab?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
+}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b){location.hash=b.dataset.go;show();scrollTo(0,0)}});
+addEventListener("hashchange",show);
+$("toggle-first").onclick=()=>{empty=!empty;$("toggle-first").textContent=empty?"Back to sample data":"Preview first visit";location.hash="overview";show()};
+let dipped=false;
+$("toggle-dip").onclick=()=>{
+  dipped=!dipped;
+  for(let i=NOV30+1;i<COUNT;i++){const step=Math.round(1400*(i-NOV30)/(LAST-NOV30))*(dipped?-1:1);brokerage[i]+=step;assets[i]+=step;worth[i]+=step}
+  $("worth").textContent=$("total").textContent=money(worth[LAST]);$("value-brokerage").textContent=money(brokerage[LAST]);
+  $("toggle-dip").textContent=dipped?"Back to an up month":"Preview a down month";
+  showDeltas(shown);showExtra();redraws.forEach(d=>d());
+};
+$("choose").onclick=()=>{empty=false;$("toggle-first").textContent="Preview first visit";$("done").innerHTML=`<ul class="result"><li><b>12</b>added</li><li><b>1</b>updated</li><li><b>39</b>unchanged</li></ul><p>Sample result. This mockup doesn't open files.</p><button class="link" data-go="overview">See your net worth</button>`};
+show();
+
+$("worth").textContent=money(worth[LAST]);
+if(!reduced){
+  const begin=performance.now(),a=worth[NOV30],b=worth[LAST];
+  const tick=t=>{const p=Math.min(1,Math.max(0,(t-begin)/900));$("worth").textContent=money(a+(b-a)*(1-(1-p)**3));if(p<1)requestAnimationFrame(tick)};
+  requestAnimationFrame(tick);
+}
+}
+</script>
+</body>
+</html>

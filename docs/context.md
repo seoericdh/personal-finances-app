@@ -39,12 +39,12 @@ Later, not scheduled: a mobile app for the owner's own use. To keep that option 
 
 Banks -> Tiller -> spreadsheet -> this app. The app only reads; it never changes the spreadsheet.
 
-Tiller's **Balance History** sheet is a running log with one row per account per balance update. Documented columns: Date, Time, Account, Account #, Institution, Balance, Month, Week, Account ID, Balance ID, Type, Class. Column sets can vary, so check them against the owner's real sheet.
+Tiller's **Balance History** sheet is a running log with one row per account per balance update. Documented columns: Date, Time, Account, Account #, Institution, Balance, Month, Week, Account ID, Balance ID, Type, Class. Column sets can vary. The owner's real export also has Account Status, Date Added and Source, and a first column with no name. Its dates are month/day/two-digit year, its times have AM or PM and are in UTC, and its Type values are lowercase, such as `credit card`.
 Source: https://help.tiller.com/en/articles/821562-understanding-the-balance-history-sheet
 
 Known risks:
 - A Tiller user reported a mortgage balance switching from positive to negative partway through its history, while its Class stayed "Liability". Source: https://community.tillerhq.com/t/mortgage-balance-incorrectly-reported-as-a-negative-number/12248
-- The app relies on card balances being negative when money is owed. If a card's sign flips, its debt would be read as a credit. Tiller says to enter debts as positive numbers for manual accounts, so a card added by hand would be misread.
+- The owner's real export writes card debt as a positive number, which matches Tiller's advice to enter debts as positive numbers. The app reads a positive card balance as owed. If a source flips a card's sign, its debt would be read as a credit, so the Accounts tab labels each card "owed" or "credit".
 - Accounts may not all update on the same day.
 - Past balances are probably not supplied for newly linked accounts (users report this; no official statement found). History would then start on the day each account is connected, unless older balances are added to the sheet. Source: https://community.tiller.com/t/tips-on-backfilling-balance-history-for-newly-added-accounts/5333
 - If older balances are added for only some accounts, past net worth will be wrong for those months.
@@ -64,10 +64,13 @@ Known risks:
 - **2026-12-20, spreadsheet:** probably Google Sheets.
 - **2026-12-20, tabs:** Overview, Accounts and Import. Spending can be added in phase 2.
 - **2026-12-20, charts:** daily figures, with 1-month, 3-month, 12-month and all-time ranges. 12 months is the default. Exact amounts on hover, and a comparison with the end of last month. Each account has its own chart.
-- **2026-12-20, credit card sign:** in Tiller, a negative card balance means money is owed. A positive one is a credit, such as an overpaid card, and reduces total liabilities.
+- **2026-12-20, credit card sign:** in the owner's real export, a positive card balance means money is owed. A negative one is a credit, such as an overpaid card, and reduces total liabilities. This reverses the first version of this decision, which assumed the opposite before a real export was checked.
+- **2026-12-20, time zone:** Tiller's Date and Time are UTC. Each balance is placed on the day it falls on in the owner's own time zone, so an evening balance is not dated the next day. Balances entered by hand, which have no time, are not converted.
+- **2026-12-20, repeated rows:** rows with the same account, date and time are one balance, even with different Balance IDs. The real export has such rows. If their amounts differ, the largest is kept.
 - **2026-12-20, out-of-date balances:** a balance is out of date once it is more than 7 days old.
 - **2026-12-20, import:** the first version reads a CSV file exported from the spreadsheet.
 - **2026-12-20, daily balances:** when an account has several balances in a day, use the latest by time, not the highest amount. The highest would count money twice when it moves between accounts. Days without a new balance use the last known one.
+- **2026-12-20, corrections:** when a past balance is corrected in the spreadsheet and imported again, the app updates its history to match.
 
 ## Open questions
 

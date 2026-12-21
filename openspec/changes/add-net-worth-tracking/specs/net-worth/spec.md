@@ -26,16 +26,16 @@ The system SHALL show net worth as total assets minus total liabilities, using t
 - **THEN** net worth is -$500
 
 ### Requirement: Read credit card balances by sign
-The system SHALL treat a negative credit card balance as money owed and a positive one as a credit in the owner's favor.
+The system SHALL treat a positive credit card balance as money owed and a negative one as a credit in the owner's favor, because that is how the Tiller export writes card debt.
 
 #### Scenario: Money is owed
-- **GIVEN** an imported checking balance of $5,000 and an imported credit card balance of -$1,500
+- **GIVEN** an imported checking balance of $5,000 and an imported credit card balance of $1,500
 - **WHEN** the user opens Overview
 - **THEN** liabilities are $1,500
 - **AND** net worth is $3,500
 
 #### Scenario: One card is overpaid
-- **GIVEN** imported balances of $5,000 for checking, -$1,500 for card A and $50 for card B
+- **GIVEN** imported balances of $5,000 for checking, $1,500 for card A and -$50 for card B
 - **WHEN** the user opens Overview
 - **THEN** liabilities are $1,450
 - **AND** net worth is $3,550
@@ -46,19 +46,50 @@ The system SHALL show the change in net worth since the end of the previous cale
 #### Scenario: Net worth has grown
 - **GIVEN** net worth was $22,900 at the end of last month and is $23,500 now
 - **WHEN** the user opens Overview
-- **THEN** the change shown is +$600
+- **THEN** the change shown is up $600
 
 #### Scenario: No earlier history
 - **GIVEN** no balances from before the current month
 - **WHEN** the user opens Overview
 - **THEN** no comparison is shown
 
+### Requirement: Show change over the selected range
+The system SHALL show the change in net worth from the first day of the selected chart range to today.
+
+#### Scenario: Changing the range
+- **GIVEN** net worth is $23,500 today, was $22,700 one month ago and was $17,000 twelve months ago
+- **WHEN** the user switches from "12 months" to "1 month"
+- **THEN** the change shown goes from $6,500 in the last 12 months to $800 in the last month
+
+#### Scenario: History is shorter than the range
+- **GIVEN** the first balance is from October 5 and "12 months" is selected
+- **WHEN** the user opens Overview
+- **THEN** the change is measured from October 5 and labeled with that date
+
+### Requirement: Highlight the direction of changes
+The system SHALL show each net worth change with an up arrow and light green highlight when it rose, and a down arrow and light red highlight when it fell.
+
+#### Scenario: Net worth rose
+- **GIVEN** net worth has risen by $600 since the end of last month
+- **WHEN** the user opens Overview
+- **THEN** the change shows an up arrow and $600 with a light green highlight
+
+#### Scenario: Net worth fell
+- **GIVEN** net worth has fallen by $800 since the end of last month
+- **WHEN** the user opens Overview
+- **THEN** the change shows a down arrow and $800 with a light red highlight
+
+#### Scenario: Net worth is unchanged
+- **GIVEN** net worth is the same as at the end of last month
+- **WHEN** the user opens Overview
+- **THEN** the change shows $0 with no arrow and no green or red
+
 ### Requirement: Use one balance per account per day
 The system SHALL use the latest balance of the day, by time, when an account has more than one balance on the same date.
 
 #### Scenario: Card is paid off during the day
 - **GIVEN** checking was $5,000 at 9:00 and $3,500 at 17:00 on March 10
-- **AND** the credit card was -$1,500 at 9:00 and $0 at 17:00 on March 10
+- **AND** the credit card balance was $1,500 at 9:00 and $0 at 17:00 on March 10
 - **WHEN** net worth for March 10 is calculated
 - **THEN** it is $3,500
 
