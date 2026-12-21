@@ -41,6 +41,6 @@ Every group starts with tests that fail for the expected reason. It ends with Pl
 
 ## 6. Final check
 
-- [ ] 6.1 Run every test and match each spec scenario to the test that covers it
-- [ ] 6.2 Confirm the app makes no outside network requests
-- [ ] 6.3 Update the README with how to run the app and import a file
+- [x] 6.1 Run every test and match each spec scenario to the test that covers it
+- [x] 6.2 Confirm the app makes no outside network requests
+- [x] 6.3 Update the README with how to run the app and import a file

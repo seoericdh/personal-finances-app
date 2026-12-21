@@ -1,24 +1,17 @@
 # Personal Finances App
 
-A net worth tracker, planned with [OpenSpec](https://github.com/Fission-AI/OpenSpec): agree on what to build before writing code.
+A net worth tracker that runs in your browser. Import your balances from [Tiller](https://www.tillerhq.com/), and see your net worth today, how it changed since last month, and a daily chart of it over time. Open any account to see its own daily balance.
 
-**Status:** reviewing the first change. There is no app code yet. All figures are made up.
+Your financial data never leaves your device. The app has no server, makes no outside requests, and keeps imported balances in your browser's own storage.
 
-## Review in this order
+This repository and its website are public. All figures in the tests, fixtures and screenshots are made up. Never commit a real export.
 
-1. [Business context](docs/context.md): the problem, the user and the decisions so far
-2. [Proposal](openspec/changes/add-net-worth-tracking/proposal.md): is this the right problem and scope?
-3. Specs: does each one define "done" correctly, and what is missing?
-   - [Net worth](openspec/changes/add-net-worth-tracking/specs/net-worth/spec.md)
-   - [Account balances](openspec/changes/add-net-worth-tracking/specs/account-balances/spec.md)
-   - [Balance import](openspec/changes/add-net-worth-tracking/specs/balance-import/spec.md)
+## What it shows
 
-The design and task list come after these are approved.
-
-## How OpenSpec is organized
-
-- `openspec/changes/`: proposed changes, one folder each
-- `openspec/specs/`: what the app does today. It is empty until the first change is built and archived.
+- **Overview:** net worth (assets minus what you owe), the change since the end of last month, and a daily chart with 1 month, 3 months, 12 months and All time ranges. Hover or use the arrow keys to see a day's net worth, assets and liabilities.
+- **Accounts:** every account with its latest balance and the date of that balance. Select one to see its own chart. Credit cards read "owed", "credit" or "No balance". Accounts that are neither an asset nor a liability, and balances more than 7 days old, are flagged.
+- **Import:** loads a Tiller export and reports how many balances were added, updated or already there.
+- Amounts are shown in whole dollars.
 
 ## Run the app
 
@@ -28,7 +21,37 @@ The design and task list come after these are approved.
 
 Always open the app at this exact address. The browser keeps the saved balances separately for each address, so a different address or port shows no data. The dev server refuses to start on another port for this reason.
 
-Browser tests: `npm run test:e2e`. They run in a fixed time zone (UTC-5) with the date fixed at March 20, 2026, so results never depend on when they run.
+## Import your balances
+
+1. In your Tiller spreadsheet, open the **Balance History** sheet.
+2. Choose File, then Download, then Comma Separated Values (.csv).
+3. In the app, open the **Import** tab and choose the file.
+
+The file needs the columns Date, Time, Account, Institution, Account ID, Balance, Type and Class. Extra columns are ignored. If anything in the file is unusable, the app names the problem and saves nothing from that file, so it is safe to try again.
+
+Importing the same file again changes nothing. Importing a newer export adds the new balances, and corrects any past balance that was changed. Balances are kept in your browser until you clear its site data.
+
+How the export is read:
+
+- Tiller writes the Date and Time in UTC. Each balance is placed on the day it falls on in your own time zone. A balance with no time stays on its listed date.
+- A positive credit card balance is money owed, and a negative one is a credit in your favor.
+- If one account has two balances at the same date and time, the larger one is kept.
+
+Keep real exports in the `data/` folder. Git ignores it, along with all `.csv` and `.xlsx` files except the made-up ones in `tests/fixtures/`.
+
+## Test the app
+
+- `npm test`: unit tests for the calculations (Vitest)
+- `npm run test:e2e`: browser tests (Playwright), on a desktop and a phone-sized screen. They run in a fixed time zone (UTC-5) with the date fixed at March 20, 2026, so results never depend on when they run. One of them checks that the app makes no request to any address but its own.
+
+## How it was planned
+
+The app was planned with [OpenSpec](https://github.com/Fission-AI/OpenSpec): agree on what to build, write the tests from that, then build. The plan is in `openspec/changes/add-net-worth-tracking/`:
+
+- [Business context](docs/context.md): the problem, the user and the decisions so far
+- [Proposal](openspec/changes/add-net-worth-tracking/proposal.md) and [design](openspec/changes/add-net-worth-tracking/design.md)
+- Specs: [net worth](openspec/changes/add-net-worth-tracking/specs/net-worth/spec.md), [account balances](openspec/changes/add-net-worth-tracking/specs/account-balances/spec.md) and [balance import](openspec/changes/add-net-worth-tracking/specs/balance-import/spec.md)
+- [Tasks](openspec/changes/add-net-worth-tracking/tasks.md)
 
 ## Code checks
 
