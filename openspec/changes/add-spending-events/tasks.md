@@ -23,13 +23,13 @@ Every group starts with tests that fail for the expected reason. It ends with Pl
 
 ## 3. Tagging and logging spending
 
-- [ ] 3.1 Write failing tests for tagging: choosing several, searching, one event per transaction, the card payment reminder, nothing imported yet, removing a tag, a re-import and a correction keeping the tag, a shorter file keeping tags, and tags saved after reload
-- [ ] 3.2 Write failing tests for the list inside an event and for logging by hand: spending, refund, edit, delete, incomplete entries and saved after reload
-- [ ] 3.3 Write a failing test that creating events, tagging and logging leave net worth and the Accounts tab unchanged
-- [ ] 3.4 Build the picker for adding transactions, and removing a transaction from an event
-- [ ] 3.5 Build the list of an event's items and the form for logging, editing and deleting entries by hand
-- [ ] 3.6 Verify the scenarios in Playwright and review screenshots of the picker with a search, an event with tagged and hand-logged items, the log form with an error, and Overview unchanged
-- [ ] 3.7 Owner reviews the screenshots
+- [x] 3.1 Write failing tests for tagging: choosing several, searching, one event per transaction, the card payment reminder, nothing imported yet, removing a tag, a re-import and a correction keeping the tag, a shorter file keeping tags, and tags saved after reload
+- [x] 3.2 Write failing tests for the list inside an event and for logging by hand: spending, refund, edit, delete, incomplete entries and saved after reload
+- [x] 3.3 Write a failing test that creating events, tagging and logging leave net worth and the Accounts tab unchanged
+- [x] 3.4 Build the picker for adding transactions, and removing a transaction from an event
+- [x] 3.5 Build the list of an event's items and the form for logging, editing and deleting entries by hand
+- [x] 3.6 Verify the scenarios in Playwright and review screenshots of the picker with a search, an event with tagged and hand-logged items, the log form with an error, and Overview unchanged
+- [x] 3.7 Owner reviews the screenshots
 
 ## 4. Sync the Transactions tab
 

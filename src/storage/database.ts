@@ -65,3 +65,26 @@ export async function saveAll<T>(storeName: string, items: T[]): Promise<void> {
     };
   });
 }
+
+export async function deleteItem(
+  storeName: string,
+  key: IDBValidKey,
+): Promise<void> {
+  const database = await openDatabase();
+  return new Promise((resolve, reject) => {
+    const transaction = database.transaction(storeName, "readwrite");
+    transaction.objectStore(storeName).delete(key);
+    transaction.oncomplete = () => {
+      database.close();
+      resolve();
+    };
+    transaction.onerror = () => {
+      database.close();
+      reject(transaction.error);
+    };
+    transaction.onabort = () => {
+      database.close();
+      reject(transaction.error);
+    };
+  });
+}

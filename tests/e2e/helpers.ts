@@ -72,3 +72,10 @@ export async function hoverChartDay(
   await page.mouse.move(x - 8, y);
   await page.mouse.move(x, y);
 }
+
+export async function importTransactionsFixture(page: Page, fileName: string) {
+  await page.getByRole("tab", { name: "Import" }).click();
+  await page
+    .getByLabel("Choose transactions file")
+    .setInputFiles(fixturePath(fileName));
+}

@@ -36,3 +36,46 @@ export function checkBudget(text: string): BudgetCheck {
   }
   return { ok: true, budgetCents };
 }
+
+export type EntryKind = "spending" | "refund";
+
+export type EntryInput = {
+  date: string;
+  description: string;
+  amountText: string;
+  kind: EntryKind;
+};
+
+export type EntryCheck =
+  | { ok: true; date: string; description: string; amountCents: number }
+  | { ok: false; error: string };
+
+function isRealDate(text: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) {
+    return false;
+  }
+  const parsed = new Date(`${text}T00:00:00Z`);
+  return (
+    !Number.isNaN(parsed.getTime()) && parsed.toISOString().startsWith(text)
+  );
+}
+
+export function checkManualEntry(input: EntryInput): EntryCheck {
+  const description = input.description.trim();
+  if (!description) {
+    return { ok: false, error: "Enter a description." };
+  }
+  if (!isRealDate(input.date)) {
+    return { ok: false, error: "Enter a date." };
+  }
+  const cents = parseAmount(input.amountText);
+  if (cents === null || cents <= 0) {
+    return { ok: false, error: "Enter an amount above zero." };
+  }
+  return {
+    ok: true,
+    date: input.date,
+    description,
+    amountCents: input.kind === "spending" ? -cents : cents,
+  };
+}

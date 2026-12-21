@@ -13,6 +13,15 @@ type EventsScreenProps = {
   transactions: Transaction[];
   tags: EventTag[];
   manualEntries: ManualEntry[];
+  today: string;
+  onGoToImport: () => void;
+  onAddTransactions: (
+    eventId: string,
+    transactionIds: string[],
+  ) => Promise<EventActionResult>;
+  onRemoveTransaction: (transactionId: string) => Promise<EventActionResult>;
+  onSaveEntry: (entry: ManualEntry) => Promise<EventActionResult>;
+  onDeleteEntry: (entryId: string) => Promise<EventActionResult>;
   onCreateEvent: (name: string) => Promise<EventActionResult>;
   onRenameEvent: (eventId: string, name: string) => Promise<EventActionResult>;
   onSetBudget: (
@@ -55,7 +64,16 @@ export function EventsScreen(props: EventsScreenProps) {
         event={openEvent}
         events={events}
         summary={summarizeEvent(openEvent, transactions, tags, manualEntries)}
+        transactions={transactions}
+        tags={tags}
+        manualEntries={manualEntries}
+        today={props.today}
         onBack={() => setOpenEventId(null)}
+        onGoToImport={props.onGoToImport}
+        onAddTransactions={props.onAddTransactions}
+        onRemoveTransaction={props.onRemoveTransaction}
+        onSaveEntry={props.onSaveEntry}
+        onDeleteEntry={props.onDeleteEntry}
         onRenameEvent={props.onRenameEvent}
         onSetBudget={props.onSetBudget}
         onDeleteEvent={async (eventId) => {

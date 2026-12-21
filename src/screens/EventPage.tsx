@@ -1,14 +1,36 @@
 import { useState, type FormEvent } from "react";
 import { formatMoney } from "../balances/money";
+import { formatDay } from "../balances/format";
 import { checkBudget, checkEventName } from "../events/eventRules";
-import type { EventSummary, SpendingEvent } from "../events/types";
+import { listEventItems } from "../events/eventItems";
+import type {
+  EventSummary,
+  EventTag,
+  ManualEntry,
+  SpendingEvent,
+} from "../events/types";
+import type { Transaction } from "../transactions/types";
+import { EntryForm } from "./EntryForm";
 import type { EventActionResult } from "./EventsScreen";
+import { TransactionPicker } from "./TransactionPicker";
 
 type EventPageProps = {
   event: SpendingEvent;
   events: SpendingEvent[];
   summary: EventSummary;
+  transactions: Transaction[];
+  tags: EventTag[];
+  manualEntries: ManualEntry[];
+  today: string;
   onBack: () => void;
+  onGoToImport: () => void;
+  onAddTransactions: (
+    eventId: string,
+    transactionIds: string[],
+  ) => Promise<EventActionResult>;
+  onRemoveTransaction: (transactionId: string) => Promise<EventActionResult>;
+  onSaveEntry: (entry: ManualEntry) => Promise<EventActionResult>;
+  onDeleteEntry: (entryId: string) => Promise<EventActionResult>;
   onRenameEvent: (eventId: string, name: string) => Promise<EventActionResult>;
   onSetBudget: (
     eventId: string,
@@ -17,7 +39,8 @@ type EventPageProps = {
   onDeleteEvent: (eventId: string) => Promise<EventActionResult>;
 };
 
-type Mode = "viewing" | "renaming" | "budgeting" | "deleting";
+type Mode =
+  "viewing" | "renaming" | "budgeting" | "deleting" | "picking" | "logging";
 
 function describeBudget(remainingCents: number) {
   const wholeDollarsLeft = Math.round(remainingCents / 100);
@@ -31,7 +54,16 @@ export function EventPage({
   event,
   events,
   summary,
+  transactions,
+  tags,
+  manualEntries,
+  today,
   onBack,
+  onGoToImport,
+  onAddTransactions,
+  onRemoveTransaction,
+  onSaveEntry,
+  onDeleteEntry,
   onRenameEvent,
   onSetBudget,
   onDeleteEvent,
@@ -39,6 +71,7 @@ export function EventPage({
   const [mode, setMode] = useState<Mode>("viewing");
   const [text, setText] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [editingEntry, setEditingEntry] = useState<ManualEntry | null>(null);
 
   function startEditing(next: Mode, initialText: string) {
     setText(initialText);
@@ -80,6 +113,17 @@ export function EventPage({
     void finish(onSetBudget(event.id, checked.budgetCents));
   }
 
+  const items = listEventItems(event, transactions, tags, manualEntries);
+
+  async function saveEntry(entry: ManualEntry) {
+    const failure = await onSaveEntry(entry);
+    if (!failure) {
+      setEditingEntry(null);
+      stopEditing();
+    }
+    return failure;
+  }
+
   const budgetStatus = summary.budget
     ? describeBudget(summary.budget.remainingCents)
     : null;
@@ -107,6 +151,28 @@ export function EventPage({
           >
             {budgetStatus.text}
           </p>
+        </div>
+      )}
+
+      {mode === "viewing" && (
+        <div className="event-buttons">
+          <button
+            type="button"
+            className="primary-button"
+            onClick={() => startEditing("picking", "")}
+          >
+            Add transactions
+          </button>
+          <button
+            type="button"
+            className="secondary-button"
+            onClick={() => {
+              setEditingEntry(null);
+              startEditing("logging", "");
+            }}
+          >
+            Log spending
+          </button>
         </div>
       )}
 
@@ -148,6 +214,93 @@ export function EventPage({
             Delete event
           </button>
         </div>
+      )}
+
+      {mode === "viewing" && (
+        <section className="event-items">
+          <h2>What is in this event</h2>
+          {items.length === 0 ? (
+            <p className="events-intro">Nothing in this event yet.</p>
+          ) : (
+            <ul className="account-list" aria-label="Event items">
+              {items.map((item) => (
+                <li key={`${item.kind}-${item.id}`} className="item-row">
+                  <span className="picker-main">
+                    <strong>{item.description}</strong>
+                    <span>
+                      {formatDay(item.date)}
+                      {item.account ? ` · ${item.account}` : ""}
+                    </span>
+                  </span>
+                  <span className="picker-amount">
+                    {formatMoney(item.displayCents)}
+                  </span>
+                  <span className="item-actions">
+                    {item.kind === "transaction" ? (
+                      <button
+                        type="button"
+                        className="link"
+                        aria-label={`Remove ${item.description} from event`}
+                        onClick={() => void onRemoveTransaction(item.id)}
+                      >
+                        Remove
+                      </button>
+                    ) : (
+                      <>
+                        <button
+                          type="button"
+                          className="link"
+                          aria-label={`Edit ${item.description}`}
+                          onClick={() => {
+                            setEditingEntry(
+                              manualEntries.find(
+                                (entry) => entry.id === item.id,
+                              ) ?? null,
+                            );
+                            startEditing("logging", "");
+                          }}
+                        >
+                          Edit
+                        </button>
+                        <button
+                          type="button"
+                          className="link"
+                          aria-label={`Delete ${item.description}`}
+                          onClick={() => void onDeleteEntry(item.id)}
+                        >
+                          Delete
+                        </button>
+                      </>
+                    )}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
+
+      {mode === "picking" && (
+        <TransactionPicker
+          transactions={transactions}
+          tags={tags}
+          onGoToImport={onGoToImport}
+          onCancel={stopEditing}
+          onAdd={(ids) => void finish(onAddTransactions(event.id, ids))}
+        />
+      )}
+
+      {mode === "logging" && (
+        <EntryForm
+          eventId={event.id}
+          today={today}
+          entry={editingEntry}
+          onSave={saveEntry}
+          onCancel={() => {
+            setEditingEntry(null);
+            stopEditing();
+          }}
+        />
       )}
 
       {mode === "renaming" && (

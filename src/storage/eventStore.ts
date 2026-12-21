@@ -1,5 +1,5 @@
 import type { EventTag, ManualEntry, SpendingEvent } from "../events/types";
-import { STORES, loadAll, openDatabase, saveAll } from "./database";
+import { STORES, deleteItem, loadAll, openDatabase, saveAll } from "./database";
 
 export function loadEvents(): Promise<SpendingEvent[]> {
   return loadAll<SpendingEvent>(STORES.events.name);
@@ -59,4 +59,20 @@ export async function deleteEventAndItsData(eventId: string): Promise<void> {
       reject(transaction.error);
     };
   });
+}
+
+export function saveEventTags(tags: EventTag[]): Promise<void> {
+  return saveAll(STORES.eventTags.name, tags);
+}
+
+export function removeEventTag(transactionId: string): Promise<void> {
+  return deleteItem(STORES.eventTags.name, transactionId);
+}
+
+export function saveManualEntry(entry: ManualEntry): Promise<void> {
+  return saveAll(STORES.manualEntries.name, [entry]);
+}
+
+export function removeManualEntry(entryId: string): Promise<void> {
+  return deleteItem(STORES.manualEntries.name, entryId);
 }

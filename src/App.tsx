@@ -16,7 +16,11 @@ import {
   loadEventTags,
   loadEvents,
   loadManualEntries,
+  removeEventTag,
+  removeManualEntry,
+  saveEventTags,
   saveEvents,
+  saveManualEntry,
 } from "./storage/eventStore";
 import { ImportScreen, type ImportOutcome } from "./screens/ImportScreen";
 import { OverviewScreen } from "./screens/OverviewScreen";
@@ -174,6 +178,63 @@ export function App() {
     return null;
   }
 
+  async function addTransactionsToEvent(
+    eventId: string,
+    transactionIds: string[],
+  ): Promise<string | null> {
+    const added: EventTag[] = transactionIds.map((transactionId) => ({
+      transactionId,
+      eventId,
+    }));
+    try {
+      await saveEventTags(added);
+    } catch {
+      return "The transactions could not be added in this browser.";
+    }
+    setEventTags([
+      ...eventTags.filter((tag) => !transactionIds.includes(tag.transactionId)),
+      ...added,
+    ]);
+    return null;
+  }
+
+  async function removeTransactionFromEvent(
+    transactionId: string,
+  ): Promise<string | null> {
+    try {
+      await removeEventTag(transactionId);
+    } catch {
+      return "The transaction could not be removed in this browser.";
+    }
+    setEventTags(
+      eventTags.filter((tag) => tag.transactionId !== transactionId),
+    );
+    return null;
+  }
+
+  async function saveEntry(entry: ManualEntry): Promise<string | null> {
+    try {
+      await saveManualEntry(entry);
+    } catch {
+      return "The entry could not be saved in this browser.";
+    }
+    setManualEntries([
+      ...manualEntries.filter((existing) => existing.id !== entry.id),
+      entry,
+    ]);
+    return null;
+  }
+
+  async function deleteEntry(entryId: string): Promise<string | null> {
+    try {
+      await removeManualEntry(entryId);
+    } catch {
+      return "The entry could not be deleted in this browser.";
+    }
+    setManualEntries(manualEntries.filter((entry) => entry.id !== entryId));
+    return null;
+  }
+
   function handleConnectSheet(spreadsheetId: string) {
     const nextSettings: SyncSettings = {
       spreadsheetId,
@@ -240,6 +301,9 @@ export function App() {
   }
 
   const options = { today: new Date(), timeZone: TIME_ZONE };
+  const today = options.today.toLocaleDateString("en-CA", {
+    timeZone: TIME_ZONE,
+  });
   const accounts = listAccounts(balances, options);
   const history = dailyHistory(balances, options);
   const summary =
@@ -307,6 +371,12 @@ export function App() {
               transactions={transactions}
               tags={eventTags}
               manualEntries={manualEntries}
+              today={today}
+              onGoToImport={() => setSelectedTab("import")}
+              onAddTransactions={addTransactionsToEvent}
+              onRemoveTransaction={removeTransactionFromEvent}
+              onSaveEntry={saveEntry}
+              onDeleteEntry={deleteEntry}
               onCreateEvent={createEvent}
               onRenameEvent={(eventId, name) => changeEvent(eventId, { name })}
               onSetBudget={(eventId, budgetCents) =>
