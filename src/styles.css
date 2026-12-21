@@ -6,8 +6,12 @@
   --wash: #f0eefa;
   --line: #7d70cf;
   --ink: #1c1440;
+  --ink-2: #4a4466;
+  --ink-3: #655f80;
   --paper: #ffffff;
   --rule: #e4e1ec;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --quick: 150ms;
 }
 
 * {
@@ -57,26 +61,39 @@ button {
 .tabs {
   display: flex;
   gap: 24px;
-  padding: 14px max(16px, 4vw);
+  padding: 12px max(16px, 4vw);
   border-bottom: 1px solid var(--rule);
 }
 
 .tab {
   padding: 0;
   font-weight: 500;
+  color: var(--ink-2);
+  transition: color var(--quick) var(--ease);
 }
 
 .tab span {
-  padding: 3px 7px;
-  margin-inline: -7px;
-  border-radius: 3px;
+  padding: 4px 8px;
+  margin-inline: -8px;
+  border-radius: 4px;
+  transition: background-color var(--quick) var(--ease);
+}
+
+.tab:hover {
+  color: var(--ink);
+}
+
+.tab:hover span {
+  background: var(--wash);
 }
 
 .tab[aria-selected="true"] {
-  font-weight: 750;
+  font-weight: 600;
+  color: var(--ink);
 }
 
-.tab[aria-selected="true"] span {
+.tab[aria-selected="true"] span,
+.tab[aria-selected="true"]:hover span {
   background: var(--mark);
 }
 
@@ -93,15 +110,16 @@ main {
 
 .screen h1 {
   margin: 0 0 24px;
-  font-size: clamp(34px, 5vw, 52px);
-  font-weight: 850;
+  font-size: clamp(36px, 5vw, 52px);
+  font-weight: 600;
   font-stretch: 112%;
-  line-height: 1.05;
-  letter-spacing: -0.025em;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
 }
 
 .sheet {
-  padding-block: clamp(24px, 4vw, 52px);
+  padding-block: clamp(24px, 4vw, 48px);
 }
 
 .sheet > * {
@@ -115,25 +133,34 @@ main {
 .first-use h1 {
   max-width: 12ch;
   font-size: clamp(44px, 8vw, 104px);
-  line-height: 0.95;
+  line-height: 0.96;
+  letter-spacing: -0.03em;
 }
 
 .first-use p {
   max-width: 46ch;
   margin: 0 0 24px;
   font-size: 18px;
+  color: var(--ink-2);
 }
 
 .primary-button {
   background: var(--ink);
   color: #ffffff;
-  font-weight: 700;
+  font-weight: 600;
   padding: 12px 24px;
-  border-radius: 4px;
+  border-radius: 8px;
+  transition:
+    background-color var(--quick) var(--ease),
+    transform var(--quick) var(--ease);
 }
 
 .primary-button:hover {
   background: #35286e;
+}
+
+.primary-button:active {
+  transform: scale(0.98);
 }
 
 .primary-button:disabled {
@@ -144,14 +171,21 @@ main {
 .secondary-button {
   background: var(--paper);
   color: var(--ink);
-  font-weight: 700;
-  padding: 10px 18px;
-  border-radius: 4px;
+  font-weight: 600;
+  padding: 12px 20px;
+  border-radius: 8px;
   box-shadow: inset 0 0 0 1.5px var(--ink);
+  transition:
+    background-color var(--quick) var(--ease),
+    transform var(--quick) var(--ease);
 }
 
 .secondary-button:hover {
   background: var(--wash);
+}
+
+.secondary-button:active {
+  transform: scale(0.98);
 }
 
 .import-section {
@@ -167,10 +201,14 @@ main {
 }
 
 .import-section h2 {
-  margin: 0 0 10px;
-  font-size: 22px;
-  font-weight: 800;
-  letter-spacing: -0.015em;
+  margin: 0 0 12px;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.import-section p {
+  color: var(--ink-2);
 }
 
 .sheet-connect-form {
@@ -182,24 +220,24 @@ main {
 
 .sheet-connect-form label {
   font-weight: 600;
-  font-size: 15px;
+  font-size: 14px;
 }
 
 .sheet-connect-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 12px;
 }
 
 .text-input {
   flex: 1 1 300px;
   min-height: 44px;
-  padding: 10px 12px;
+  padding: 12px;
   font: inherit;
   color: var(--ink);
   background: var(--paper);
   border: 1.5px solid var(--ink);
-  border-radius: 4px;
+  border-radius: 8px;
 }
 
 .sheet-connected {
@@ -218,6 +256,7 @@ main {
 .sheet-meta {
   margin: 0;
   font-size: 14px;
+  color: var(--ink-2);
 }
 
 .sync-actions {
@@ -230,7 +269,7 @@ main {
 .sync-notice {
   margin: 0;
   padding: 12px 16px;
-  border-radius: 4px;
+  border-radius: 8px;
   background: var(--wash);
 }
 
@@ -257,26 +296,28 @@ main {
 .import-error {
   margin-top: 24px;
   padding: 12px 16px;
-  border-radius: 4px;
+  border-radius: 8px;
   box-shadow: inset 0 0 0 1.5px var(--ink);
   background: var(--down);
   font-weight: 600;
 }
 
 .import-result {
-  margin: 28px 0 0;
+  margin: 32px 0 0;
   padding: 0;
   list-style: none;
   display: flex;
   flex-wrap: wrap;
   gap: 12px 40px;
+  color: var(--ink-2);
 }
 
 .import-result b {
   display: block;
   font-size: 40px;
-  font-weight: 850;
+  font-weight: 600;
   line-height: 1.1;
+  color: var(--ink);
 }
 
 .account-list {
@@ -291,23 +332,42 @@ main {
 
 .account-summary {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) auto 16px;
+  align-items: start;
   gap: 0 16px;
-  width: 100%;
+  width: calc(100% + 24px);
   min-height: 44px;
-  padding: 14px 0;
+  margin-inline: -12px;
+  padding: 16px 12px;
   border: 0;
+  border-radius: 8px;
   background: none;
   color: inherit;
   font: inherit;
   text-align: left;
   cursor: pointer;
+  transition: background-color var(--quick) var(--ease);
+}
+
+.account-summary:hover {
+  background: var(--wash);
 }
 
 .account-summary > span {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 4px;
+}
+
+.account-chevron {
+  align-self: start;
+  margin-top: 4px;
+  color: var(--ink-3);
+  transition: transform var(--quick) var(--ease);
+}
+
+.account-summary[aria-expanded="true"] .account-chevron {
+  transform: rotate(180deg);
 }
 
 .account-detail {
@@ -321,11 +381,14 @@ main {
 
 .account-row strong {
   font-size: 20px;
-  font-weight: 750;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--ink);
 }
 
 .account-row span {
   font-size: 14px;
+  color: var(--ink-2);
 }
 
 .account-balance {
@@ -335,10 +398,15 @@ main {
 .flag {
   align-self: flex-start;
   margin-top: 4px;
-  padding: 3px 7px;
-  border-radius: 3px;
+  padding: 4px 8px;
+  border-radius: 4px;
   box-shadow: inset 0 0 0 1.5px var(--ink);
   font-weight: 600;
+  color: var(--ink);
+}
+
+.account-row span.flag {
+  color: var(--ink);
 }
 
 .overview {
@@ -356,17 +424,19 @@ main {
 }
 
 .deltas {
-  margin: clamp(14px, 2vw, 26px) 0 0;
+  margin: clamp(16px, 2vw, 24px) 0 0;
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 24px;
+  gap: 8px 24px;
   font-size: 15px;
+  color: var(--ink-2);
 }
 
 .chip {
-  padding: 3px 7px;
-  border-radius: 3px;
-  font-weight: 750;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-weight: 600;
+  color: var(--ink);
 }
 
 .chip.up {
@@ -382,25 +452,51 @@ main {
 }
 
 .extra {
-  margin: 8px 0 0;
-  font-size: 13px;
+  margin: 12px 0 0;
+  font-size: 14px;
+  color: var(--ink-2);
   display: flex;
   flex-wrap: wrap;
-  gap: 2px 20px;
+  gap: 4px 24px;
+}
+
+.extra b {
+  font-weight: 600;
+  color: var(--ink);
 }
 
 .warnings {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+  width: fit-content;
+  max-width: 72ch;
   margin-top: 16px;
-  max-width: 60ch;
+  padding: 8px 16px;
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 1.5px var(--ink);
   font-size: 14px;
 }
 
 .warnings p {
-  margin: 0 0 4px;
-  padding: 3px 7px;
-  background: var(--mark);
-  border-radius: 3px;
-  width: fit-content;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+
+.warnings p::before {
+  content: "";
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+.warnings .link {
+  min-height: 24px;
 }
 
 .link {
@@ -410,8 +506,13 @@ main {
   border: 0;
   font: inherit;
   text-decoration: underline;
-  text-underline-offset: 3px;
+  text-underline-offset: 4px;
   cursor: pointer;
+  transition: color var(--quick) var(--ease);
+}
+
+.link:hover {
+  color: var(--ink-2);
 }
 
 .chart {
@@ -423,17 +524,17 @@ main {
 
 .chart text {
   font:
-    500 13px "Archivo Variable",
+    400 12px "Archivo Variable",
     Arial,
     sans-serif;
-  fill: var(--ink);
+  fill: var(--ink-3);
 }
 
 .chart-tooltip {
   display: grid;
-  gap: 2px;
-  padding: 10px 14px;
-  border-radius: 4px;
+  gap: 4px;
+  padding: 12px 16px;
+  border-radius: 8px;
   background: var(--ink);
   color: #ffffff;
   font-size: 14px;
@@ -444,13 +545,14 @@ main {
 
 .chart-tooltip strong {
   font-size: 20px;
-  font-weight: 800;
+  font-weight: 600;
+  line-height: 1.2;
 }
 
 .ranges {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 22px;
+  gap: 0 24px;
   padding: 4px 8px;
   background: var(--wash);
 }
@@ -459,17 +561,36 @@ main {
   min-height: 44px;
   padding: 0;
   font-size: 14px;
+  color: var(--ink-2);
+  transition: color var(--quick) var(--ease);
 }
 
 .ranges button span {
-  padding: 3px 7px;
-  border-radius: 3px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  transition: background-color var(--quick) var(--ease);
+}
+
+.ranges button:hover {
+  color: var(--ink);
+}
+
+.ranges button:hover span {
+  background: var(--paper);
 }
 
 .ranges button[aria-pressed="true"] {
-  font-weight: 750;
+  font-weight: 600;
+  color: var(--ink);
 }
 
-.ranges button[aria-pressed="true"] span {
+.ranges button[aria-pressed="true"] span,
+.ranges button[aria-pressed="true"]:hover span {
   background: var(--mark);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition-duration: 0.01ms !important;
+  }
 }

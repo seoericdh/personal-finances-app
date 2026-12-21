@@ -5,7 +5,7 @@ export type WarningCounts = {
 
 function leftOutWarning(count: number) {
   const subject = count === 1 ? "1 account is" : `${count} accounts are`;
-  return `${subject} left out because it is not marked as an asset or a liability, so the total is incomplete`;
+  return `${subject} left out, so the total is incomplete`;
 }
 
 function outOfDateWarning(count: number) {

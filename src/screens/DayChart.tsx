@@ -24,6 +24,17 @@ type TooltipProps<Day> = {
 };
 
 const LONGEST_SPAN_SHOWN_AS_DAYS = 100;
+const FLAT_LINE_ROOM_CENTS = 10000;
+
+function valueDomain(values: number[]): [number | "auto", number | "auto"] {
+  const low = Math.min(...values);
+  const high = Math.max(...values);
+  if (values.length === 0 || low !== high) {
+    return ["auto", "auto"];
+  }
+  const room = Math.max(Math.abs(low) * 0.1, FLAT_LINE_ROOM_CENTS);
+  return [low - room, high + room];
+}
 
 function tickLabel(dayCount: number) {
   const showYear = dayCount > LONGEST_SPAN_SHOWN_AS_DAYS;
@@ -69,7 +80,7 @@ export function DayChart<Day extends { day: string }>({
           <CartesianGrid
             vertical={false}
             stroke="#1c1440"
-            strokeOpacity={0.16}
+            strokeOpacity={0.1}
           />
           <XAxis
             dataKey="day"
@@ -77,14 +88,14 @@ export function DayChart<Day extends { day: string }>({
             tickMargin={10}
             height={36}
             interval="preserveStartEnd"
-            minTickGap={72}
+            minTickGap={56}
             tickLine={false}
             axisLine={false}
           />
           <YAxis
             orientation="right"
             width={76}
-            domain={["auto", "auto"]}
+            domain={valueDomain(days.map((day) => Number(day[valueKey])))}
             tickFormatter={formatMoney}
             tickLine={false}
             axisLine={false}
