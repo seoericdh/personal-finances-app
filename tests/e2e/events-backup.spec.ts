@@ -267,8 +267,9 @@ test.describe("Events stay on this computer", () => {
     await eventRow(page, "Wedding").getByRole("button").click();
     await page.getByRole("button", { name: "Add transactions" }).click();
     await page
-      .getByRole("list", { name: "Transactions to add" })
-      .getByRole("listitem")
+      .getByRole("table", { name: "Transactions to add" })
+      .locator("tbody")
+      .getByRole("row")
       .first()
       .getByRole("checkbox")
       .check();

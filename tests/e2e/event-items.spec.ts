@@ -41,8 +41,9 @@ async function startWithEvent(page: Page, name = "Wedding") {
 
 function pickerRows(page: Page) {
   return page
-    .getByRole("list", { name: "Transactions to add" })
-    .getByRole("listitem");
+    .getByRole("table", { name: "Transactions to add" })
+    .locator("tbody")
+    .getByRole("row");
 }
 
 function pickerRow(page: Page, text: string): Locator {
@@ -436,5 +437,81 @@ test.describe("Keep events separate from net worth", () => {
     });
     const rowsAfter = await (await openAccounts(page)).allInnerTexts();
     expect(rowsAfter).toEqual(rowsBefore);
+  });
+});
+
+test.describe("A long table of transactions stays reachable", () => {
+  async function openLongPicker(page: Page) {
+    await page.goto("/");
+    await seedEventData(page, {
+      transactions: Array.from({ length: 40 }, (_, index) => ({
+        id: `txn-${String(index + 1).padStart(4, "0")}`,
+        amountCents: -(1000 + index * 100),
+        description: `Sample Purchase ${String(index + 1).padStart(2, "0")}`,
+        date: `2026-02-${String((index % 27) + 1).padStart(2, "0")}`,
+      })),
+      events: [{ id: "e-wedding", name: "Wedding" }],
+    });
+    await page.getByRole("tab", { name: "Events" }).click();
+    await page
+      .getByRole("list", { name: "Events" })
+      .getByRole("button")
+      .click();
+    await page.getByRole("button", { name: "Add transactions" }).click();
+  }
+
+  test("shows column headings and scrolls inside the table", async ({
+    page,
+  }) => {
+    await openLongPicker(page);
+
+    const table = page.getByRole("table", { name: "Transactions to add" });
+    await expect(
+      table.getByRole("columnheader", { name: "Date" }),
+    ).toBeVisible();
+    await expect(
+      table.getByRole("columnheader", { name: "Description" }),
+    ).toBeVisible();
+    await expect(
+      table.getByRole("columnheader", { name: "Account" }),
+    ).toBeVisible();
+    await expect(
+      table.getByRole("columnheader", { name: "Amount" }),
+    ).toBeVisible();
+
+    const scroller = page.getByTestId("picker-scroll");
+    const canScroll = await scroller.evaluate(
+      (element) => element.scrollHeight > element.clientHeight,
+    );
+    expect(canScroll).toBe(true);
+
+    await scroller.evaluate((element) => element.scrollTo(0, 100000));
+    await expect(
+      table.getByRole("columnheader", { name: "Amount" }),
+    ).toBeInViewport();
+    await expect(
+      table.getByRole("row", { name: /Sample Purchase 01/ }),
+    ).toBeVisible();
+  });
+
+  test("the buttons are on screen without scrolling the page, and a selection can be added", async ({
+    page,
+  }, testInfo) => {
+    await openLongPicker(page);
+    await page.screenshot({
+      path: testInfo.outputPath("long-picker.png"),
+      fullPage: true,
+    });
+
+    const add = page.getByRole("button", { name: /^Add selected/ });
+    await page
+      .getByRole("table", { name: "Transactions to add" })
+      .getByRole("row", { name: /Sample Purchase 40/ })
+      .getByRole("checkbox")
+      .check();
+    await expect(add).toBeInViewport();
+    await add.click();
+
+    await expect(page.getByTestId("event-total")).toHaveText("$49");
   });
 });

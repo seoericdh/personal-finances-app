@@ -139,7 +139,7 @@ The system SHALL let the user choose imported transactions and add them to an ev
 - **THEN** the 3 transactions are still in "Wedding"
 
 ### Requirement: Choose transactions from a list
-The system SHALL show the transactions available to tag as a list, newest first, with each one's date, description, account and amount, and its category when it has one. The user SHALL be able to narrow the list by words in the description. The list SHALL show spending as a positive amount and a refund as a negative one, as in an event's list, and SHALL remind the user to tag the original purchase and not a card payment or transfer.
+The system SHALL show the transactions available to tag as a table, newest first, with a column each for the date, description, account and amount, and the category when a transaction has one. The user SHALL be able to narrow the table by words in the description. The table SHALL show spending as a positive amount and a refund as a negative one, as in an event's list, and SHALL remind the user to tag the original purchase and not a card payment or transfer.
 
 #### Scenario: Find transactions by description
 - **GIVEN** imported transactions described "Sample Florist", "Sample Venue" and "Sample Grocery"
@@ -161,6 +161,15 @@ The system SHALL show the transactions available to tag as a list, newest first,
 - **WHEN** the user opens the list of transactions to add to an event
 - **THEN** a message says to import transactions first
 - **AND** the message links to the Import tab
+
+### Requirement: Keep the table of transactions reachable
+The system SHALL show the table of transactions to add inside a fixed height that scrolls on its own, with its column headings staying in view, and SHALL keep the buttons that add the selected transactions or cancel on screen however many transactions there are.
+
+#### Scenario: Long list stays reachable
+- **GIVEN** 40 imported transactions that are not in an event
+- **WHEN** the user opens the table of transactions to add to "Wedding"
+- **THEN** the table scrolls on its own and the column headings stay in view while it scrolls
+- **AND** the user can select a transaction and add it without scrolling the page
 
 ### Requirement: Remove a transaction from an event
 The system SHALL let the user remove a tagged transaction from its event. The transaction SHALL stay imported and become available to tag again.

@@ -79,33 +79,66 @@ export function TransactionPicker({
           {emptyMessage()}
         </p>
       ) : (
-        <ul className="picker-list" aria-label="Transactions to add">
-          {shown.map((transaction) => (
-            <li key={transaction.id}>
-              <label className="picker-row">
-                <input
-                  type="checkbox"
-                  checked={selected.has(transaction.id)}
-                  onChange={() => toggle(transaction.id)}
-                />
-                <span className="picker-main">
-                  <strong>{transaction.description}</strong>
-                  <span>
-                    {formatDay(transaction.date)}
-                    {transaction.account ? ` · ${transaction.account}` : ""}
-                    {transaction.category ? ` · ${transaction.category}` : ""}
-                  </span>
-                </span>
-                <span className="picker-amount">
-                  {spendingPositive(transaction.amountCents)}
-                </span>
-              </label>
-            </li>
-          ))}
-        </ul>
+        <div
+          className="picker-scroll"
+          data-testid="picker-scroll"
+          tabIndex={0}
+          role="region"
+          aria-label="Scrollable transactions"
+        >
+          <table className="picker-table" aria-label="Transactions to add">
+            <thead>
+              <tr>
+                <th scope="col">
+                  <span className="visually-hidden">Select</span>
+                </th>
+                <th scope="col">Date</th>
+                <th scope="col">Description</th>
+                <th scope="col">Account</th>
+                <th scope="col" className="picker-amount">
+                  Amount
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {shown.map((transaction) => (
+                <tr
+                  key={transaction.id}
+                  className={
+                    selected.has(transaction.id) ? "is-selected" : undefined
+                  }
+                  onClick={() => toggle(transaction.id)}
+                >
+                  <td>
+                    <input
+                      type="checkbox"
+                      aria-label={`Select ${transaction.description}`}
+                      checked={selected.has(transaction.id)}
+                      onClick={(click) => click.stopPropagation()}
+                      onChange={() => toggle(transaction.id)}
+                    />
+                  </td>
+                  <td className="picker-date">{formatDay(transaction.date)}</td>
+                  <td>
+                    <strong>{transaction.description}</strong>
+                    {transaction.category && (
+                      <span className="picker-category">
+                        {transaction.category}
+                      </span>
+                    )}
+                  </td>
+                  <td className="picker-account">{transaction.account}</td>
+                  <td className="picker-amount">
+                    {spendingPositive(transaction.amountCents)}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
 
-      <div className="sheet-connect-row">
+      <div className="sheet-connect-row picker-actions">
         <button
           type="button"
           className="primary-button"

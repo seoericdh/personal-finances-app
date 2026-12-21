@@ -62,8 +62,9 @@ async function openEvent(page: Page, name: string) {
 
 function pickerRows(page: Page) {
   return page
-    .getByRole("list", { name: "Transactions to add" })
-    .getByRole("listitem");
+    .getByRole("table", { name: "Transactions to add" })
+    .locator("tbody")
+    .getByRole("row");
 }
 
 test.describe("Sync transactions from the Transactions tab", () => {
