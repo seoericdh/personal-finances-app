@@ -67,6 +67,19 @@ test.describe("Chart net worth by day", () => {
   });
 });
 
+test.describe("Use one balance per account per day", () => {
+  test("a card paid off during the day counts at its latest balance", async ({
+    page,
+  }) => {
+    await overviewAfterImporting(page, "card-paid-off-during-day.csv");
+
+    await hoverChartDay(page, 0, 11);
+    await expect(tooltip(page)).toContainText("Mar 10, 2026");
+    await expect(tooltip(page)).toContainText("$3,500");
+    await expect(tooltip(page)).toContainText("$0 owed");
+  });
+});
+
 test.describe("Choose the chart range", () => {
   test("the chart shows the 12 months up to today by default", async ({
     page,
