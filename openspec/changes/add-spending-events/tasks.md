@@ -49,4 +49,4 @@ Every group starts with tests that fail for the expected reason. It ends with Pl
 
 - [x] 6.1 Run the format check, linter, type check, build, unit tests and all browser tests at desktop and phone size, and make sure the secret scan finds nothing
 - [x] 6.2 Update the README with the Transactions tab, events and the backup file, and add the decisions to `docs/context.md`
-- [ ] 6.3 Owner does a smoke test with the real Tiller sheet. Real data stays out of the repository.
+- [x] 6.3 Owner does a smoke test with the real Tiller sheet. Real data stays out of the repository.
