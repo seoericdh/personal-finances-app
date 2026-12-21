@@ -14,12 +14,12 @@ Every group starts with tests that fail for the expected reason. It ends with Pl
 
 ## 2. Events and their totals
 
-- [ ] 2.1 Write failing unit tests for the event total: tagged transactions, two accounts, refunds, returned deposits, a negative total, hand-logged entries, budget left and over, and missing tagged transactions
-- [ ] 2.2 Write failing tests for the Events tab scenarios: the fourth tab (the existing test in `tabs.spec.ts` that expects exactly three tabs must change to expect four, which the new spec requires, so the owner approves that edit), no events, creating, renaming, deleting and cancelling, name rules, budget set, changed, removed and invalid, and saved after reload
-- [ ] 2.3 Build the event total calculations in their own folder, separate from the screens and from net worth
-- [ ] 2.4 Build the Events tab: list of events, creating, renaming, deleting, and each event's total and budget
-- [ ] 2.5 Verify the scenarios in Playwright and review screenshots of the empty tab, a list, an event under budget, exactly at budget, over budget, and at phone size
-- [ ] 2.6 Owner reviews the screenshots
+- [x] 2.1 Write failing unit tests for the event total: tagged transactions, two accounts, refunds, returned deposits, a negative total, hand-logged entries, budget left and over, and missing tagged transactions
+- [x] 2.2 Write failing tests for the Events tab scenarios: the fourth tab (the existing test in `tabs.spec.ts` that expects exactly three tabs must change to expect four, which the new spec requires, so the owner approves that edit), no events, creating, renaming, deleting and cancelling, name rules, budget set, changed, removed and invalid, and saved after reload
+- [x] 2.3 Build the event total calculations in their own folder, separate from the screens and from net worth
+- [x] 2.4 Build the Events tab: list of events, creating, renaming, deleting, and each event's total and budget
+- [x] 2.5 Verify the scenarios in Playwright and review screenshots of the empty tab, a list, an event under budget, exactly at budget, over budget, and at phone size
+- [x] 2.6 Owner reviews the screenshots
 
 ## 3. Tagging and logging spending
 

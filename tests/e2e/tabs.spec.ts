@@ -1,7 +1,7 @@
 import { expect, test } from "./fixtures";
 
-test.describe("Three tabs", () => {
-  test("the app has Overview, Accounts and Import tabs, with Overview open first", async ({
+test.describe("Four tabs", () => {
+  test("the app has Overview, Accounts, Import and Events tabs, with Overview open first", async ({
     page,
   }) => {
     await page.goto("/");
@@ -10,6 +10,7 @@ test.describe("Three tabs", () => {
       "Overview",
       "Accounts",
       "Import",
+      "Events",
     ]);
     await expect(page.getByRole("tab", { name: "Overview" })).toHaveAttribute(
       "aria-selected",

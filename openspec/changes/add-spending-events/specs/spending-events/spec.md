@@ -114,8 +114,8 @@ The system SHALL let the user set, change and remove a maximum budget for each e
 - **THEN** the event shows only its total
 
 #### Scenario: Invalid budget
-- **WHEN** the user enters a budget of 0, a negative amount, or text that is not a number
-- **THEN** an error explains that the budget must be an amount above zero
+- **WHEN** the user enters a budget of 0, a negative amount, an amount with cents, or text that is not a number
+- **THEN** an error explains that the budget must be a whole-dollar amount above zero
 - **AND** the budget is unchanged
 
 ### Requirement: Tag transactions to an event

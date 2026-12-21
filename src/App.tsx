@@ -9,6 +9,15 @@ import type { Balance } from "./balances/types";
 import { dailyHistory } from "./netWorth/history";
 import { summarizeNetWorth } from "./netWorth/netWorth";
 import { AccountsScreen } from "./screens/AccountsScreen";
+import { EventsScreen } from "./screens/EventsScreen";
+import type { EventTag, ManualEntry, SpendingEvent } from "./events/types";
+import {
+  deleteEventAndItsData,
+  loadEventTags,
+  loadEvents,
+  loadManualEntries,
+  saveEvents,
+} from "./storage/eventStore";
 import { ImportScreen, type ImportOutcome } from "./screens/ImportScreen";
 import { OverviewScreen } from "./screens/OverviewScreen";
 import { loadBalances, saveBalances } from "./storage/balanceStore";
@@ -29,6 +38,7 @@ const tabs = [
   { id: "overview", label: "Overview" },
   { id: "accounts", label: "Accounts" },
   { id: "import", label: "Import" },
+  { id: "events", label: "Events" },
 ] as const;
 
 type TabId = (typeof tabs)[number]["id"];
@@ -40,6 +50,9 @@ export function App() {
   const [selectedTab, setSelectedTab] = useState<TabId>("overview");
   const [balances, setBalances] = useState<Balance[] | null>(null);
   const [transactions, setTransactions] = useState<Transaction[] | null>(null);
+  const [events, setEvents] = useState<SpendingEvent[] | null>(null);
+  const [eventTags, setEventTags] = useState<EventTag[]>([]);
+  const [manualEntries, setManualEntries] = useState<ManualEntry[]>([]);
   const [storageFailed, setStorageFailed] = useState(false);
   const [syncSettings, setSyncSettings] = useState<SyncSettings | null>(() =>
     loadSyncSettings(),
@@ -54,10 +67,25 @@ export function App() {
   }
 
   useEffect(() => {
-    Promise.all([loadBalances(), loadTransactions()]).then(
-      ([loadedBalances, loadedTransactions]) => {
+    Promise.all([
+      loadBalances(),
+      loadTransactions(),
+      loadEvents(),
+      loadEventTags(),
+      loadManualEntries(),
+    ]).then(
+      ([
+        loadedBalances,
+        loadedTransactions,
+        loadedEvents,
+        loadedTags,
+        loadedEntries,
+      ]) => {
         setBalances(loadedBalances);
         setTransactions(loadedTransactions);
+        setEvents(loadedEvents);
+        setEventTags(loadedTags);
+        setManualEntries(loadedEntries);
       },
       () => setStorageFailed(true),
     );
@@ -103,6 +131,47 @@ export function App() {
     }
     setTransactions(merged.transactions);
     return { ok: true, counts: merged.counts };
+  }
+
+  async function persistEvents(next: SpendingEvent[]): Promise<string | null> {
+    try {
+      await saveEvents(next);
+    } catch {
+      return "The event could not be saved in this browser.";
+    }
+    setEvents(next);
+    return null;
+  }
+
+  function createEvent(name: string) {
+    const created: SpendingEvent = {
+      id: crypto.randomUUID(),
+      name,
+      budgetCents: null,
+    };
+    return persistEvents([...(events ?? []), created]);
+  }
+
+  function changeEvent(eventId: string, change: Partial<SpendingEvent>) {
+    return persistEvents(
+      (events ?? []).map((event) =>
+        event.id === eventId ? { ...event, ...change } : event,
+      ),
+    );
+  }
+
+  async function deleteEvent(eventId: string): Promise<string | null> {
+    try {
+      await deleteEventAndItsData(eventId);
+    } catch {
+      return "The event could not be deleted in this browser.";
+    }
+    setEvents((events ?? []).filter((event) => event.id !== eventId));
+    setEventTags(eventTags.filter((tag) => tag.eventId !== eventId));
+    setManualEntries(
+      manualEntries.filter((entry) => entry.eventId !== eventId),
+    );
+    return null;
   }
 
   function handleConnectSheet(spreadsheetId: string) {
@@ -166,7 +235,7 @@ export function App() {
       <p role="alert">Saved balances could not be opened in this browser.</p>
     );
   }
-  if (balances === null || transactions === null) {
+  if (balances === null || transactions === null || events === null) {
     return null;
   }
 
@@ -230,6 +299,20 @@ export function App() {
               onSyncSheet={handleSyncSheet}
               onImportFile={importBalanceFile}
               onImportTransactions={importTransactionFile}
+            />
+          )}
+          {selectedTab === "events" && (
+            <EventsScreen
+              events={events}
+              transactions={transactions}
+              tags={eventTags}
+              manualEntries={manualEntries}
+              onCreateEvent={createEvent}
+              onRenameEvent={(eventId, name) => changeEvent(eventId, { name })}
+              onSetBudget={(eventId, budgetCents) =>
+                changeEvent(eventId, { budgetCents })
+              }
+              onDeleteEvent={deleteEvent}
             />
           )}
         </div>
