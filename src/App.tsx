@@ -1,14 +1,25 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { listAccounts } from "./balances/accounts";
-import { dailyHistory } from "./netWorth/history";
-import { summarizeNetWorth } from "./netWorth/netWorth";
 import { mergeBalances } from "./balances/mergeBalances";
 import { parseBalanceFile } from "./balances/parseBalanceFile";
 import type { Balance } from "./balances/types";
+import { dailyHistory } from "./netWorth/history";
+import { summarizeNetWorth } from "./netWorth/netWorth";
 import { AccountsScreen } from "./screens/AccountsScreen";
 import { ImportScreen, type ImportOutcome } from "./screens/ImportScreen";
 import { OverviewScreen } from "./screens/OverviewScreen";
 import { loadBalances, saveBalances } from "./storage/balanceStore";
+import {
+  clearSyncSettings,
+  loadSyncSettings,
+  saveSyncSettings,
+  type SyncSettings,
+} from "./storage/syncSettingsStore";
+import {
+  createGoogleAuthClient,
+  type GoogleAuthClient,
+} from "./sync/googleAuth";
+import { fetchBalanceHistory } from "./sync/googleSheets";
 
 const tabs = [
   { id: "overview", label: "Overview" },
@@ -19,22 +30,32 @@ const tabs = [
 type TabId = (typeof tabs)[number]["id"];
 
 const TIME_ZONE = Intl.DateTimeFormat().resolvedOptions().timeZone;
+const GOOGLE_CLIENT_ID = (import.meta.env.VITE_GOOGLE_CLIENT_ID ?? "").trim();
 
 export function App() {
   const [selectedTab, setSelectedTab] = useState<TabId>("overview");
   const [balances, setBalances] = useState<Balance[] | null>(null);
   const [storageFailed, setStorageFailed] = useState(false);
+  const [syncSettings, setSyncSettings] = useState<SyncSettings | null>(() =>
+    loadSyncSettings(),
+  );
+  const [isSyncing, setIsSyncing] = useState(false);
+  const authClientRef = useRef<GoogleAuthClient | null>(null);
+
+  if (!authClientRef.current && GOOGLE_CLIENT_ID) {
+    authClientRef.current = createGoogleAuthClient({
+      clientId: GOOGLE_CLIENT_ID,
+    });
+  }
 
   useEffect(() => {
     loadBalances().then(setBalances, () => setStorageFailed(true));
   }, []);
 
-  async function importBalanceFile(text: string): Promise<ImportOutcome> {
-    const parsed = parseBalanceFile(text);
-    if (!parsed.ok) {
-      return parsed;
-    }
-    const merged = mergeBalances(balances ?? [], parsed.balances);
+  async function persistMergedBalances(
+    incoming: Balance[],
+  ): Promise<ImportOutcome> {
+    const merged = mergeBalances(balances ?? [], incoming);
     try {
       await saveBalances(merged.balances);
     } catch {
@@ -45,6 +66,70 @@ export function App() {
     }
     setBalances(merged.balances);
     return { ok: true, counts: merged.counts };
+  }
+
+  async function importBalanceFile(text: string): Promise<ImportOutcome> {
+    const parsed = parseBalanceFile(text);
+    if (!parsed.ok) {
+      return parsed;
+    }
+    return persistMergedBalances(parsed.balances);
+  }
+
+  function handleConnectSheet(spreadsheetId: string) {
+    const nextSettings: SyncSettings = {
+      spreadsheetId,
+      lastSyncedAt: null,
+    };
+    saveSyncSettings(nextSettings);
+    setSyncSettings(nextSettings);
+  }
+
+  function handleDisconnectSheet() {
+    authClientRef.current?.clearToken();
+    clearSyncSettings();
+    setSyncSettings(null);
+  }
+
+  async function handleSyncSheet(): Promise<ImportOutcome> {
+    if (!syncSettings || !authClientRef.current || isSyncing) {
+      return {
+        ok: false,
+        error: "Connect a Google Sheet first.",
+      };
+    }
+
+    setIsSyncing(true);
+    try {
+      const tokenResult = await authClientRef.current.getAccessToken();
+      if (!tokenResult.ok) {
+        return tokenResult;
+      }
+
+      const fetched = await fetchBalanceHistory(
+        syncSettings.spreadsheetId,
+        tokenResult.accessToken,
+      );
+      if (!fetched.ok) {
+        if (fetched.unauthorized) {
+          authClientRef.current.clearToken();
+        }
+        return { ok: false, error: fetched.error };
+      }
+
+      const outcome = await persistMergedBalances(fetched.balances);
+      if (outcome.ok) {
+        const updatedSettings: SyncSettings = {
+          spreadsheetId: syncSettings.spreadsheetId,
+          lastSyncedAt: new Date().toISOString(),
+        };
+        saveSyncSettings(updatedSettings);
+        setSyncSettings(updatedSettings);
+      }
+      return outcome;
+    } finally {
+      setIsSyncing(false);
+    }
   }
 
   if (storageFailed) {
@@ -106,7 +191,16 @@ export function App() {
             />
           )}
           {selectedTab === "import" && (
-            <ImportScreen onImportFile={importBalanceFile} />
+            <ImportScreen
+              googleClientId={GOOGLE_CLIENT_ID}
+              syncSettings={syncSettings}
+              timeZone={TIME_ZONE}
+              isSyncing={isSyncing}
+              onConnectSheet={handleConnectSheet}
+              onDisconnectSheet={handleDisconnectSheet}
+              onSyncSheet={handleSyncSheet}
+              onImportFile={importBalanceFile}
+            />
           )}
         </div>
       </main>

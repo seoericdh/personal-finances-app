@@ -13,7 +13,7 @@ const REQUIRED_COLUMNS = [
   "Class",
 ] as const;
 
-type ParseResult =
+export type ParseResult =
   { ok: true; balances: Balance[] } | { ok: false; error: string };
 
 type RowResult = { ok: true; balance: Balance } | { ok: false; error: string };
@@ -119,14 +119,10 @@ function readRow(values: Record<string, string>, rowNumber: number): RowResult {
   };
 }
 
-export function parseBalanceFile(text: string): ParseResult {
-  const parsed = Papa.parse<Record<string, string>>(text, {
-    header: true,
-    skipEmptyLines: false,
-    transformHeader: (header) => header.replace(/^\uFEFF/, "").trim(),
-  });
-
-  const columns = parsed.meta.fields ?? [];
+export function parseBalanceRows(
+  columns: string[],
+  rows: Record<string, string>[],
+): ParseResult {
   const missing = REQUIRED_COLUMNS.filter(
     (column) => !columns.includes(column),
   );
@@ -139,7 +135,7 @@ export function parseBalanceFile(text: string): ParseResult {
   }
 
   const balances: Balance[] = [];
-  for (const [index, values] of parsed.data.entries()) {
+  for (const [index, values] of rows.entries()) {
     const isBlankLine = Object.values(values).every(
       (value) => (value ?? "").trim() === "",
     );
@@ -157,4 +153,14 @@ export function parseBalanceFile(text: string): ParseResult {
     return { ok: false, error: "The file has no balances in it." };
   }
   return { ok: true, balances };
+}
+
+export function parseBalanceFile(text: string): ParseResult {
+  const parsed = Papa.parse<Record<string, string>>(text, {
+    header: true,
+    skipEmptyLines: false,
+    transformHeader: (header) => header.replace(/^\uFEFF/, "").trim(),
+  });
+
+  return parseBalanceRows(parsed.meta.fields ?? [], parsed.data);
 }

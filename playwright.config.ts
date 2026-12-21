@@ -2,6 +2,8 @@ import { defineConfig, devices } from "@playwright/test";
 import { FIXED_TIME_ZONE } from "./tests/support/fixed-time";
 
 const APP_URL = "http://localhost:5173";
+const NO_CLIENT_ID_URL = "http://localhost:5174";
+const FAKE_CLIENT_ID = "test-client-id.apps.googleusercontent.com";
 
 export default defineConfig({
   testDir: "tests/e2e",
@@ -18,16 +20,53 @@ export default defineConfig({
   projects: [
     {
       name: "desktop",
+      grepInvert: /@no-client-id/,
       use: {
         ...devices["Desktop Chrome"],
         viewport: { width: 1280, height: 800 },
       },
     },
-    { name: "phone", use: { ...devices["Pixel 7"] } },
+    {
+      name: "phone",
+      grepInvert: /@no-client-id/,
+      use: { ...devices["Pixel 7"] },
+    },
+    {
+      name: "desktop-no-client-id",
+      grep: /@no-client-id/,
+      use: {
+        ...devices["Desktop Chrome"],
+        viewport: { width: 1280, height: 800 },
+        baseURL: NO_CLIENT_ID_URL,
+      },
+    },
+    {
+      name: "phone-no-client-id",
+      grep: /@no-client-id/,
+      use: {
+        ...devices["Pixel 7"],
+        baseURL: NO_CLIENT_ID_URL,
+      },
+    },
   ],
-  webServer: {
-    command: "npm run dev",
-    url: APP_URL,
-    reuseExistingServer: true,
-  },
+  webServer: [
+    {
+      command: "npx vite --bypass-lock",
+      url: APP_URL,
+      reuseExistingServer: false,
+      env: {
+        ...process.env,
+        VITE_GOOGLE_CLIENT_ID: FAKE_CLIENT_ID,
+      },
+    },
+    {
+      command: "npx vite --port 5174 --bypass-lock",
+      url: NO_CLIENT_ID_URL,
+      reuseExistingServer: false,
+      env: {
+        ...process.env,
+        VITE_GOOGLE_CLIENT_ID: "",
+      },
+    },
+  ],
 });

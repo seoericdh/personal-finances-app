@@ -2,7 +2,7 @@
 
 A net worth tracker that runs in your browser. Import your balances from [Tiller](https://www.tillerhq.com/), and see your net worth today, how it changed since last month, and a daily chart of it over time. Open any account to see its own daily balance.
 
-Your financial data never leaves your device. The app has no server, makes no outside requests, and keeps imported balances in your browser's own storage.
+Your financial data never leaves your device. The app has no server, contacts Google only when you click Sync on the Import tab, and keeps imported balances in your browser's own storage.
 
 This repository and its website are public. All figures in the tests, fixtures and screenshots are made up. Never commit a real export.
 
@@ -22,6 +22,25 @@ This repository and its website are public. All figures in the tests, fixtures a
 Always open the app at this exact address. The browser keeps the saved balances separately for each address, so a different address or port shows no data. The dev server refuses to start on another port for this reason.
 
 ## Import your balances
+
+You can sync balances directly from your private Tiller Google Sheet or upload a CSV export.
+
+### Option A: Sync from Google Sheets (one-time setup)
+
+1. In [Google Cloud Console](https://console.cloud.google.com/), create a free project (for example, `Personal Finances Local`).
+2. Enable the **Google Sheets API**.
+3. Open **Google Auth Platform → Audience** (OAuth consent screen): choose **External**, keep the publishing status in **Testing**, and add only your own Gmail address under **Test users**.
+4. Under **Data Access** (Scopes), add `https://www.googleapis.com/auth/spreadsheets.readonly`.
+5. Under **Clients**, create an **OAuth Client ID** of type **Web application**, add `http://localhost:5173` under **Authorized JavaScript origins**, and copy the Client ID.
+6. Copy `.env.example` to `.env.local` (which git ignores) and set:
+   ```
+   VITE_GOOGLE_CLIENT_ID=your-real-client-id.apps.googleusercontent.com
+   ```
+7. Restart `npm run dev`, open the **Import** tab, paste your Tiller Google Sheet URL (or spreadsheet ID), click **Connect sheet**, and click **Sync from Google Sheets**.
+
+Google sign-in runs directly in your browser with read-only access (`spreadsheets.readonly`). The access token stays in memory only and expires after about an hour, so syncing on a new day may prompt a quick account-picker click. No private key files or Google IDs are stored in git.
+
+### Option B: Upload a CSV file
 
 1. In your Tiller spreadsheet, open the **Balance History** sheet.
 2. Choose File, then Download, then Comma Separated Values (.csv).

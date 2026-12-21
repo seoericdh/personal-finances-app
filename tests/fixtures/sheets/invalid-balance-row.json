@@ -1,0 +1,60 @@
+{
+  "range": "'Balance History'!A1:P3",
+  "majorDimension": "ROWS",
+  "values": [
+    [
+      "",
+      "Date",
+      "Time",
+      "Account",
+      "Account #",
+      "Account ID",
+      "Balance ID",
+      "Institution",
+      "Balance",
+      "Month",
+      "Week",
+      "Type",
+      "Class",
+      "Account Status",
+      "Date Added",
+      "Source"
+    ],
+    [
+      "",
+      "3/18/26",
+      "5:00 PM",
+      "Test Savings",
+      "0000",
+      "acct-savings",
+      "bal-0021",
+      "Sample Bank",
+      "$2,000.00",
+      "3/1/26",
+      "3/15/26",
+      "savings",
+      "Asset",
+      "ACTIVE",
+      "3/18/2026",
+      "Test"
+    ],
+    [
+      "",
+      "3/18/26",
+      "5:00 PM",
+      "Test Money Market",
+      "0000",
+      "acct-money-market",
+      "bal-0022",
+      "Sample Bank",
+      "not a number",
+      "3/1/26",
+      "3/15/26",
+      "savings",
+      "Asset",
+      "ACTIVE",
+      "3/18/2026",
+      "Test"
+    ]
+  ]
+}
