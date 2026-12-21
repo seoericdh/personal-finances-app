@@ -5,6 +5,16 @@ type MergeResult = {
   counts: ImportCounts;
 };
 
+function hasBalanceChanged(existing: Balance, incoming: Balance): boolean {
+  return (
+    existing.amountCents !== incoming.amountCents ||
+    existing.accountName !== incoming.accountName ||
+    existing.institution !== incoming.institution ||
+    existing.type !== incoming.type ||
+    existing.accountClass !== incoming.accountClass
+  );
+}
+
 export function mergeBalances(
   stored: Balance[],
   incoming: Balance[],
@@ -34,7 +44,7 @@ export function mergeBalances(
     const existing = merged.get(balance.key);
     if (!existing) {
       counts.added += 1;
-    } else if (existing.amountCents !== balance.amountCents) {
+    } else if (hasBalanceChanged(existing, balance)) {
       counts.updated += 1;
     } else {
       counts.unchanged += 1;

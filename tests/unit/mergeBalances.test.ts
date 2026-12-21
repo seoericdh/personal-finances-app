@@ -5,7 +5,11 @@ import type { Balance } from "../../src/balances/types";
 import { mergeBalances } from "../../src/balances/mergeBalances";
 import { parseBalanceFile } from "../../src/balances/parseBalanceFile";
 
-function balance(key: string, amountCents: number): Balance {
+function balance(
+  key: string,
+  amountCents: number,
+  overrides: Partial<Balance> = {},
+): Balance {
   return {
     key,
     accountId: "acct-a",
@@ -15,6 +19,7 @@ function balance(key: string, amountCents: number): Balance {
     accountClass: "Asset",
     moment: { kind: "date", date: "2026-03-18" },
     amountCents,
+    ...overrides,
   };
 }
 
@@ -117,3 +122,26 @@ test("a file of new, corrected and existing balances is counted separately", () 
   );
   expect(second.counts).toEqual({ added: 12, updated: 1, unchanged: 39 });
 });
+
+test("fixing a blank Class on an existing balance updates it even when the amount is unchanged", () => {
+  const stored = [balance("a", 80000, { accountClass: "" })];
+  const fixed = [balance("a", 80000, { accountClass: "Asset" })];
+  const { balances, counts } = mergeBalances(stored, fixed);
+  expect(balances).toEqual(fixed);
+  expect(counts).toEqual({ added: 0, updated: 1, unchanged: 0 });
+});
+
+test.each([
+  { accountName: "Renamed Checking" },
+  { institution: "New Bank" },
+  { type: "credit card" },
+])(
+  "updating %j on an existing balance replaces the stored row and counts as updated",
+  (change) => {
+    const stored = [balance("a", 50000)];
+    const incoming = [balance("a", 50000, change)];
+    const { balances, counts } = mergeBalances(stored, incoming);
+    expect(balances).toEqual(incoming);
+    expect(counts).toEqual({ added: 0, updated: 1, unchanged: 0 });
+  },
+);

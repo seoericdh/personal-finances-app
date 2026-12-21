@@ -2,6 +2,7 @@ import { expect, test } from "./fixtures";
 import {
   accountRow,
   dollars,
+  expectImportResult,
   importFixture,
   onDate,
   openAccounts,
@@ -91,6 +92,35 @@ test.describe("Flag unclassified accounts", () => {
     await expect(accountRow(page, "Unclassified Account")).toContainText(
       /needs attention/i,
     );
+  });
+
+  test("fixing a blank Class in a later import clears the flag", async ({
+    page,
+  }, testInfo) => {
+    await page.goto("/");
+    await importFixture(page, "blank-class.csv");
+    await openAccounts(page);
+    await expect(accountRow(page, "Unclassified Account")).toContainText(
+      /needs attention/i,
+    );
+
+    await importFixture(page, "blank-class-fixed.csv");
+    await expectImportResult(page, { added: 0, updated: 1, unchanged: 0 });
+
+    await openAccounts(page);
+    await expect(accountRow(page, "Unclassified Account")).not.toContainText(
+      /needs attention/i,
+    );
+    await page.screenshot({ path: testInfo.outputPath("class-fixed.png") });
+
+    await page.getByRole("tab", { name: "Overview" }).click();
+    await expect(page.getByTestId("net-worth-figure")).toContainText(
+      dollars(800),
+    );
+    await expect(page.getByRole("tabpanel")).not.toContainText(/incomplete/i);
+    await page.screenshot({
+      path: testInfo.outputPath("overview-after-class-fix.png"),
+    });
   });
 });
 
