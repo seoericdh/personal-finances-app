@@ -11,6 +11,7 @@ This repository and its website are public. All figures in the tests, fixtures a
 - **Overview:** net worth (assets minus what you owe), the change since the end of last month, and a daily chart with 1 month, 3 months, 12 months and All time ranges. Hover or use the arrow keys to see a day's net worth, assets and liabilities.
 - **Accounts:** every account with its latest balance and the date of that balance. Select one to see its own chart. Credit cards read "owed", "credit" or "No balance". Accounts that are neither an asset nor a liability, and balances more than 7 days old, are flagged.
 - **Import:** loads a Tiller export and reports how many balances were added, updated or already there.
+- **Events:** keeps a running tally of spending for something specific, such as a wedding. Tag imported transactions to an event, log spending by hand, and set an optional budget. Refunds reduce the total. Events are separate from net worth.
 - Amounts are shown in whole dollars.
 
 ## Run the app
@@ -57,6 +58,20 @@ How the export is read:
 - If one account has two balances at the same date and time, the larger one is kept.
 
 Keep real exports in the `data/` folder. Git ignores it, along with all `.csv` and `.xlsx` files except the made-up ones in `tests/fixtures/`.
+
+## Import your transactions
+
+Events need your Tiller **Transactions** tab. Sync reads it together with Balance History, using the same read-only sign-in. If the Transactions tab is missing or has a problem, balances are still saved and the Import tab says what is wrong with transactions.
+
+You can also upload a CSV file: download the Transactions tab as a CSV file, then use **Choose transactions file** on the Import tab. The file needs the columns Date, Description, Category, Amount, Account and Transaction ID. Each transaction is kept once, by its Transaction ID, so importing again adds only new ones and corrects changed ones.
+
+## Events
+
+1. Open the **Events** tab and create an event, for example "Wedding".
+2. Open it and choose **Add transactions** to tag imported ones, or **Log spending** for something that never went through your accounts. A transaction belongs to one event at most. Tag the original purchase, not the card payment that settles it.
+3. Set a budget in whole dollars if you want to see what is left or how far over you are.
+
+Events, tags and hand-logged entries are stored only in this browser. Use **Save events to a file** on the Events tab to keep a copy, and **Restore from a file** to bring it back. The file holds event names, budgets, the IDs of tagged transactions and your hand-logged entries, but no transaction descriptions or amounts. Restoring replaces what is in the browser, after you confirm. After a restore, import your transactions again. An event says how many of its tagged transactions are not imported yet.
 
 ## Test the app
 

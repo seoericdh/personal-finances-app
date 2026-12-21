@@ -73,6 +73,16 @@ Known risks:
 - **2026-12-20, daily balances:** when an account has several balances in a day, use the latest by time, not the highest amount. The highest would count money twice when it moves between accounts. Days without a new balance use the last known one.
 - **2026-12-20, corrections:** when a past balance is corrected in the spreadsheet and imported again, the app updates its history to match.
 
+- **2026-12-21, spending events:** phase 2 is manual tagging of transactions to events on a fourth Events tab. An event has a running total, shown as spent so far, and an optional budget in whole dollars.
+- **2026-12-21, whose spending:** the total is every imported transaction tagged, from the owner and their partner together.
+- **2026-12-21, refunds:** refunds and returned deposits reduce an event's total. Tiller writes spending as negative, so the total is minus the sum of tagged amounts and hand-logged entries.
+- **2026-12-21, one event per transaction, original purchase:** a transaction can be in one event at most. Tag the original purchase, not the card payment or transfer that settles it. The app only reminds, it does not detect this.
+- **2026-12-21, events and net worth:** events are separate from net worth and never change it.
+- **2026-12-21, hand-logged spending:** spending that did not go through an account can be logged by hand in an event.
+- **2026-12-21, items in whole dollars:** event items and totals are shown in whole dollars, like the rest of the app, so a list can differ from the total by a dollar of rounding.
+- **2026-12-21, transactions import:** transactions come from the Tiller Transactions tab by CSV or Sync, kept once by Transaction ID. A problem with the Transactions tab never stops balances from saving.
+- **2026-12-21, where events live:** events, tags and hand-logged entries stay in the browser only. A backup file holds them without transaction details, and restoring replaces what is there after confirmation.
+
 ## Open questions
 
 None right now.
