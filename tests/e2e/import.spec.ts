@@ -11,15 +11,17 @@ import {
 test.describe("Import balances from a file", () => {
   test("a valid file adds its three accounts, and extra columns cause no error", async ({
     page,
-  }) => {
+  }, testInfo) => {
     await page.goto("/");
     await importFixture(page, "valid-three-accounts.csv");
 
     await expect(page.getByRole("alert")).toHaveCount(0);
     await expectImportResult(page, { added: 3, updated: 0, unchanged: 0 });
+    await page.screenshot({ path: testInfo.outputPath("import-result.png") });
 
     const rows = await openAccounts(page);
     await expect(rows).toHaveCount(3);
+    await page.screenshot({ path: testInfo.outputPath("accounts-list.png") });
     await expect(accountRow(page, "Test Checking")).toContainText(
       dollars(5000),
     );
@@ -29,7 +31,7 @@ test.describe("Import balances from a file", () => {
     await expect(accountRow(page, "Test Card")).toContainText(dollars(1500));
   });
 
-  test("dates and amounts are read the way Tiller writes them", async ({
+  test("dates and amounts are read the way Tiller writes them, and shown in whole dollars", async ({
     page,
   }) => {
     await page.goto("/");
@@ -37,7 +39,7 @@ test.describe("Import balances from a file", () => {
 
     await openAccounts(page);
     const row = accountRow(page, "Format Account");
-    await expect(row).toContainText("$1,234.56");
+    await expect(row).toContainText("$1,235");
     await expect(row).toContainText(onDate("Mar", 19));
   });
 });

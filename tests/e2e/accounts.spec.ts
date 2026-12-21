@@ -64,6 +64,21 @@ test.describe("Label credit card balances", () => {
   });
 });
 
+test.describe("Show cards with nothing owed", () => {
+  test("a credit card with a zero balance shows no balance", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await importFixture(page, "cards.csv");
+
+    await openAccounts(page);
+
+    const row = accountRow(page, "Paid Off Card");
+    await expect(row).toContainText(/no balance/i);
+    await expect(row).not.toContainText("$0");
+  });
+});
+
 test.describe("Flag unclassified accounts", () => {
   test("an account with a blank Class is flagged as needing attention", async ({
     page,
