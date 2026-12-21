@@ -8,3 +8,7 @@ node_modules/
 *.csv
 *.xlsx
 !tests/fixtures/*.csv
+
+dist/
+test-results/
+playwright-report/

@@ -20,11 +20,23 @@ The design and task list come after these are approved.
 - `openspec/changes/`: proposed changes, one folder each
 - `openspec/specs/`: what the app does today. It is empty until the first change is built and archived.
 
+## Run the app
+
+1. `npm install`
+2. `npx playwright install chromium` (once, downloads the test browser)
+3. `npm run dev`, then open http://localhost:5173
+
+Always open the app at this exact address. The browser keeps the saved balances separately for each address, so a different address or port shows no data. The dev server refuses to start on another port for this reason.
+
+Browser tests: `npm run test:e2e`. They run in a fixed time zone (UTC-5) with the date fixed at March 20, 2026, so results never depend on when they run.
+
 ## Code checks
 
 - `npm run format`: formats the code with Prettier
 - `npm run lint`: checks the code with ESLint, including a rule that forbids code comments
-- `npm test`: runs the Vitest unit tests (Playwright tests will be added with the app)
+- `npm test`: runs the Vitest unit tests
+- `npm run test:e2e`: runs the Playwright browser tests
+- `npm run typecheck`: checks the TypeScript types
 - A Claude Code hook (`.claude/hooks/check-file.sh`) runs both on every file Claude edits, and sends any errors back to Claude to fix
 - A second hook (`.claude/hooks/run-tests.sh`) runs `npm test` when Claude tries to finish, and blocks it if any test fails
 - A git pre-commit hook (`.githooks/pre-commit`) scans staged changes with [gitleaks](https://github.com/gitleaks/gitleaks) and blocks the commit if it finds a secret. Install it once with `brew install gitleaks`.
