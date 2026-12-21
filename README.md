@@ -65,12 +65,11 @@ Keep real exports in the `data/` folder. Git ignores it, along with all `.csv` a
 
 ## How it was planned
 
-The app was planned with [OpenSpec](https://github.com/Fission-AI/OpenSpec): agree on what to build, write the tests from that, then build. The plan is in `openspec/changes/add-net-worth-tracking/`:
+The app was planned with [OpenSpec](https://github.com/Fission-AI/OpenSpec): agree on what to build, write the tests from that, then build.
 
 - [Business context](docs/context.md): the problem, the user and the decisions so far
-- [Proposal](openspec/changes/add-net-worth-tracking/proposal.md) and [design](openspec/changes/add-net-worth-tracking/design.md)
-- Specs: [net worth](openspec/changes/add-net-worth-tracking/specs/net-worth/spec.md), [account balances](openspec/changes/add-net-worth-tracking/specs/account-balances/spec.md) and [balance import](openspec/changes/add-net-worth-tracking/specs/balance-import/spec.md)
-- [Tasks](openspec/changes/add-net-worth-tracking/tasks.md)
+- Current specs (`openspec/specs/`): [net worth](openspec/specs/net-worth/spec.md), [account balances](openspec/specs/account-balances/spec.md), [balance import](openspec/specs/balance-import/spec.md), and [Google Sheets sync](openspec/specs/google-sheets-sync/spec.md)
+- Archived changes (`openspec/changes/archive/`): [net worth tracking](openspec/changes/archive/2026-12-21-add-net-worth-tracking/proposal.md) and [Google Sheets sync](openspec/changes/archive/2026-12-21-add-google-sheets-sync/proposal.md)
 
 ## Code checks
 
