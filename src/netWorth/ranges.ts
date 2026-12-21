@@ -25,7 +25,10 @@ export type RangeChange = {
   since: string | null;
 };
 
-function rangeStartDay(history: DayFigures[], range: RangeName): string | null {
+function rangeStartDay(
+  history: { day: string }[],
+  range: RangeName,
+): string | null {
   const months = MONTHS_IN_RANGE[range];
   const last = history.at(-1);
   if (months === null || !last) {
@@ -34,10 +37,10 @@ function rangeStartDay(history: DayFigures[], range: RangeName): string | null {
   return monthsBefore(last.day, months);
 }
 
-export function visibleDays(
-  history: DayFigures[],
+export function visibleDays<Day extends { day: string }>(
+  history: Day[],
   range: RangeName,
-): DayFigures[] {
+): Day[] {
   const start = rangeStartDay(history, range);
   return start === null ? history : history.filter(({ day }) => day >= start);
 }

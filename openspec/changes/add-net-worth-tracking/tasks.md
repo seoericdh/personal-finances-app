@@ -35,9 +35,9 @@ Every group starts with tests that fail for the expected reason. It ends with Pl
 
 ## 5. Account charts
 
-- [ ] 5.1 Write failing tests for account history, ranges and hover
-- [ ] 5.2 Build the chart that opens for each account
-- [ ] 5.3 Verify the scenarios in Playwright, including a corrected past balance, and review screenshots
+- [x] 5.1 Write failing tests for account history, ranges and hover
+- [x] 5.2 Build the chart that opens for each account
+- [x] 5.3 Verify the scenarios in Playwright, including a corrected past balance, and review screenshots
 
 ## 6. Final check
 

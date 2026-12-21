@@ -6,13 +6,13 @@ import type { Change, NetWorthSummary } from "../netWorth/netWorth";
 import {
   changeOverRange,
   DEFAULT_RANGE,
-  RANGE_NAMES,
   visibleDays,
   type RangeName,
 } from "../netWorth/ranges";
 import { describeWarnings } from "../netWorth/warnings";
 import { FirstUse } from "./FirstUse";
 import { NetWorthChart } from "./NetWorthChart";
+import { RangeButtons } from "./RangeButtons";
 import { useCountUp } from "./useCountUp";
 
 type OverviewScreenProps = {
@@ -56,28 +56,6 @@ function ChangeOverRange({
       <ChangeChip change={result.change} testId="net-worth-range-change-chip" />{" "}
       {rangeLabel(range, result.since)}
     </span>
-  );
-}
-
-function RangeButtons({
-  range,
-  onChange,
-}: {
-  range: RangeName;
-  onChange: (range: RangeName) => void;
-}) {
-  return (
-    <div className="ranges" role="group" aria-label="Date range">
-      {RANGE_NAMES.map((name) => (
-        <button
-          key={name}
-          aria-pressed={name === range}
-          onClick={() => onChange(name)}
-        >
-          <span>{name}</span>
-        </button>
-      ))}
-    </div>
   );
 }
 

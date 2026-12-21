@@ -97,7 +97,14 @@ export function App() {
               onShowAccounts={() => setSelectedTab("accounts")}
             />
           )}
-          {selectedTab === "accounts" && <AccountsScreen accounts={accounts} />}
+          {selectedTab === "accounts" && (
+            <AccountsScreen
+              accounts={accounts}
+              balances={balances}
+              today={options.today}
+              timeZone={options.timeZone}
+            />
+          )}
           {selectedTab === "import" && (
             <ImportScreen onImportFile={importBalanceFile} />
           )}
