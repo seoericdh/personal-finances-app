@@ -4,10 +4,10 @@ Every group starts with tests that fail for the expected reason. It ends with Pl
 
 ## 1. App shell and first use
 
-- [ ] 1.1 Set up the app and Playwright, with a fixed "today" and time zone for tests. Vitest, the formatter, the linter with its no-comments rule, and the secret scan are already in place.
-- [ ] 1.2 Write failing tests for the "Guide first use" scenarios
-- [ ] 1.3 Build the three tabs, the visual foundations and the first-use message
-- [ ] 1.4 Verify the scenarios in Playwright and review screenshots at desktop and phone sizes
+- [x] 1.1 Set up the app and Playwright, with a fixed "today" and time zone for tests. Vitest, the formatter, the linter with its no-comments rule, and the secret scan are already in place.
+- [x] 1.2 Write failing tests for the "Guide first use" scenarios
+- [x] 1.3 Build the three tabs, the visual foundations and the first-use message
+- [x] 1.4 Verify the scenarios in Playwright and review screenshots at desktop and phone sizes
 
 ## 2. Import and account list
 

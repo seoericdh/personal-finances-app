@@ -6,9 +6,7 @@ test("the app opens, and the browser has the fixed date and time zone", async ({
 }, testInfo) => {
   await page.goto("/");
 
-  await expect(
-    page.getByRole("heading", { name: "Personal Finances" }),
-  ).toBeVisible();
+  await expect(page.getByRole("tab", { name: "Overview" })).toBeVisible();
 
   const browser = await page.evaluate(() => ({
     now: new Date().toISOString(),
