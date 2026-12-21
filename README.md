@@ -27,5 +27,7 @@ The design and task list come after these are approved.
 - `npm test`: runs the Vitest unit tests (Playwright tests will be added with the app)
 - A Claude Code hook (`.claude/hooks/check-file.sh`) runs both on every file Claude edits, and sends any errors back to Claude to fix
 - A second hook (`.claude/hooks/run-tests.sh`) runs `npm test` when Claude tries to finish, and blocks it if any test fails
+- A git pre-commit hook (`.githooks/pre-commit`) scans staged changes with [gitleaks](https://github.com/gitleaks/gitleaks) and blocks the commit if it finds a secret. Install it once with `brew install gitleaks`.
+- `npm run scan-secrets`: scans the whole git history for secrets
 
-Run `npm install` first.
+Run `npm install` first. It also switches git to use the hooks in `.githooks/`.
