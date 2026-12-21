@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { listAccounts } from "./balances/accounts";
+import { summarizeNetWorth } from "./netWorth/netWorth";
 import { mergeBalances } from "./balances/mergeBalances";
 import { parseBalanceFile } from "./balances/parseBalanceFile";
 import type { Balance } from "./balances/types";
@@ -54,10 +55,10 @@ export function App() {
     return null;
   }
 
-  const accounts = listAccounts(balances, {
-    today: new Date(),
-    timeZone: TIME_ZONE,
-  });
+  const options = { today: new Date(), timeZone: TIME_ZONE };
+  const accounts = listAccounts(balances, options);
+  const summary =
+    balances.length > 0 ? summarizeNetWorth(balances, options) : null;
 
   return (
     <div className="app">
@@ -88,8 +89,9 @@ export function App() {
         >
           {selectedTab === "overview" && (
             <OverviewScreen
-              hasBalances={balances.length > 0}
+              summary={summary}
               onImport={() => setSelectedTab("import")}
+              onShowAccounts={() => setSelectedTab("accounts")}
             />
           )}
           {selectedTab === "accounts" && <AccountsScreen accounts={accounts} />}

@@ -31,6 +31,12 @@ function isLater(first: LocalMoment, second: LocalMoment) {
   return first.minuteOfDay > second.minuteOfDay;
 }
 
+const CREDIT_CARD_TYPES = new Set(["credit card", "credit"]);
+
+function isCreditCardType(type: string) {
+  return CREDIT_CARD_TYPES.has(type.trim().toLowerCase());
+}
+
 function classify(accountClass: string): AccountSummary["classification"] {
   const normalized = accountClass.trim().toLowerCase();
   if (normalized === "asset" || normalized === "liability") {
@@ -39,16 +45,16 @@ function classify(accountClass: string): AccountSummary["classification"] {
   return "unclassified";
 }
 
-export function listAccounts(
+export function latestBalancesOnOrBefore(
   balances: Balance[],
-  { today, timeZone }: Options,
-): AccountSummary[] {
-  const todayDay = localDay(today, timeZone);
+  day: string,
+  timeZone: string,
+): Candidate[] {
   const latestByAccount = new Map<string, Candidate>();
 
   for (const balance of balances) {
     const when = localMoment(balance.moment, timeZone);
-    if (when.day > todayDay) {
+    if (when.day > day) {
       continue;
     }
     const latest = latestByAccount.get(balance.accountId);
@@ -57,15 +63,25 @@ export function listAccounts(
     }
   }
 
-  return [...latestByAccount.values()]
+  return [...latestByAccount.values()];
+}
+
+export function classifyBalance(balance: Balance) {
+  return classify(balance.accountClass);
+}
+
+export function listAccounts(
+  balances: Balance[],
+  { today, timeZone }: Options,
+): AccountSummary[] {
+  const todayDay = localDay(today, timeZone);
+
+  return latestBalancesOnOrBefore(balances, todayDay, timeZone)
     .map(({ balance, when }): AccountSummary => ({
       accountId: balance.accountId,
       name: balance.accountName,
       institution: balance.institution,
-      kind:
-        balance.type.trim().toLowerCase() === "credit card"
-          ? "credit-card"
-          : "other",
+      kind: isCreditCardType(balance.type) ? "credit-card" : "other",
       classification: classify(balance.accountClass),
       balanceCents: balance.amountCents,
       balanceDay: when.day,

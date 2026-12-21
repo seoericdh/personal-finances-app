@@ -56,3 +56,9 @@ export function daysBetween(earlierDay: string, laterDay: string): number {
   const later = Date.parse(`${laterDay}T00:00:00Z`);
   return Math.round((later - earlier) / MILLISECONDS_PER_DAY);
 }
+
+export function endOfPreviousMonth(day: string): string {
+  const [year, month] = day.split("-").map(Number);
+  const lastDay = new Date(Date.UTC(year as number, (month as number) - 1, 0));
+  return lastDay.toISOString().slice(0, 10);
+}

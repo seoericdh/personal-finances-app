@@ -222,3 +222,76 @@ main {
   box-shadow: inset 0 0 0 1.5px var(--ink);
   font-weight: 600;
 }
+
+.overview {
+  padding-block: clamp(20px, 3vw, 36px);
+}
+
+.worth {
+  margin: 0;
+  font-size: clamp(68px, 18.2vw, 264px);
+  font-weight: 850;
+  font-stretch: 112%;
+  line-height: 0.88;
+  letter-spacing: -0.045em;
+  margin-left: -0.04em;
+}
+
+.deltas {
+  margin: clamp(14px, 2vw, 26px) 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  font-size: 15px;
+}
+
+.chip {
+  padding: 3px 7px;
+  border-radius: 3px;
+  font-weight: 750;
+}
+
+.chip.up {
+  background: var(--up);
+}
+
+.chip.down {
+  background: var(--down);
+}
+
+.chip.flat {
+  background: var(--rule);
+}
+
+.extra {
+  margin: 8px 0 0;
+  font-size: 13px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 20px;
+}
+
+.warnings {
+  margin-top: 16px;
+  max-width: 60ch;
+  font-size: 14px;
+}
+
+.warnings p {
+  margin: 0 0 4px;
+  padding: 3px 7px;
+  background: var(--mark);
+  border-radius: 3px;
+  width: fit-content;
+}
+
+.link {
+  min-height: 44px;
+  padding: 0;
+  background: none;
+  border: 0;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}

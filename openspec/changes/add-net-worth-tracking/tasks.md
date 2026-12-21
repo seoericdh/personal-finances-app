@@ -21,10 +21,10 @@ Every group starts with tests that fail for the expected reason. It ends with Pl
 
 ## 3. Net worth, changes and warnings
 
-- [ ] 3.1 Write failing tests for current net worth, card signs, one balance per day, change since last month, highlights and warnings
-- [ ] 3.2 Build the net worth calculations, separate from the screens
-- [ ] 3.3 Build the net worth figure, change since last month and warnings on Overview
-- [ ] 3.4 Verify the scenarios in Playwright and review screenshots of an up month, a down month and each warning
+- [x] 3.1 Write failing tests for current net worth, card signs, one balance per day, change since last month, highlights and warnings
+- [x] 3.2 Build the net worth calculations, separate from the screens
+- [x] 3.3 Build the net worth figure, change since last month and warnings on Overview
+- [x] 3.4 Verify the scenarios in Playwright and review screenshots of an up month, a down month and each warning
 
 ## 4. Net worth chart
 

@@ -22,3 +22,10 @@ export function formatDay(day: string): string {
     year: "numeric",
   });
 }
+
+export function formatMonthName(day: string): string {
+  return new Date(`${day}T00:00:00Z`).toLocaleDateString("en-US", {
+    timeZone: "UTC",
+    month: "long",
+  });
+}
