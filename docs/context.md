@@ -1,0 +1,71 @@
+# Business context
+
+Status: draft for review. Lines marked (proposed) are suggestions the owner has not confirmed.
+
+What the app must do is in the [first OpenSpec change](../openspec/changes/add-net-worth-tracking/proposal.md).
+
+## Problem
+
+The owner's money is spread across several accounts, with no single place to see the total. Mint used to do this, but it was discontinued. The owner wants to build a replacement they control, and to learn by building it. Existing tools, including Tiller's own net worth templates, are not a reason to skip building something.
+
+## Users
+
+- **Now:** the owner.
+- **Possible later:** the owner and a second person together. Not being built now, but avoid choices that would make it hard to add.
+
+## What success looks like
+
+- (proposed) The owner can see their current net worth, and how it has changed, without adding up accounts by hand.
+- (proposed) The owner trusts the number, because they can see which accounts and balance dates it came from.
+
+## Phases
+
+1. **Net worth:** the total across accounts, and how it changes over time.
+2. **Spending clarity:** where the money went.
+
+Later, not scheduled: a mobile app for the owner's own use. To keep that option open, keep the calculations separate from the screens so they can be reused.
+
+## Out of scope for phase 1
+
+- Connecting to banks directly. Tiller does that.
+- A mobile app.
+- Individual investments inside a brokerage account.
+- Accounts without a bank feed, such as a home or car.
+- (proposed) Spending, budgets and goals.
+- (proposed) Logins or sharing with a second person.
+- (proposed) Editing balances in the app. Corrections happen in the Tiller spreadsheet.
+
+## Data source
+
+Banks -> Tiller -> spreadsheet -> this app. The app only reads; it never changes the spreadsheet.
+
+Tiller's **Balance History** sheet is a running log with one row per account per balance update. Documented columns: Date, Time, Account, Account #, Institution, Balance, Month, Week, Account ID, Balance ID, Type, Class. Column sets can vary, so check them against the owner's real sheet.
+Source: https://help.tiller.com/en/articles/821562-understanding-the-balance-history-sheet
+
+Known risks:
+- A Tiller user reported a mortgage balance switching from positive to negative partway through its history, while its Class stayed "Liability". Source: https://community.tillerhq.com/t/mortgage-balance-incorrectly-reported-as-a-negative-number/12248
+- Accounts may not all update on the same day.
+- Past balances are probably not supplied for newly linked accounts (users report this; no official statement found). History would then start on the day each account is connected, unless older balances are added to the sheet. Source: https://community.tiller.com/t/tips-on-backfilling-balance-history-for-newly-added-accounts/5333
+- If older balances are added for only some accounts, past net worth will be wrong for those months.
+
+## Glossary
+
+- **Account:** one place that holds money or debt. Identified by Tiller's Account ID, because names can change.
+- **Asset:** an account that adds to net worth, such as savings.
+- **Liability:** an account that reduces net worth, such as a credit card.
+- **Net worth:** total assets minus total liabilities.
+- **Latest balance:** an account's most recent balance on or before a given date.
+
+## Decisions
+
+- **2026-12-20, accounts:** phase 1 covers checking, credit card and brokerage accounts. A brokerage account counts as one total balance.
+- **2026-12-20, new accounts:** no special handling for the jump when an account is added. It happens too rarely to matter.
+- **2026-12-20, spreadsheet:** probably Google Sheets.
+- **2026-12-20, tabs:** Overview, Accounts and Import. Spending can be added in phase 2.
+- **2026-12-20, charts:** 12 months by default with an all-time option, exact amounts on hover, and a comparison with the end of last month. Each account has its own chart.
+
+## Open questions
+
+1. In the owner's real sheet, are credit card balances positive or negative when money is owed? This decides how to treat an overpaid card or a flipped sign. For manual accounts, Tiller says to enter liabilities as positive numbers; bank-fed accounts are unconfirmed.
+2. (proposed) Is a balance out of date after more than 7 days?
+3. (proposed) Is importing a CSV file exported from Google Sheets fine for the first version, with a live connection later?

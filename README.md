@@ -1,0 +1,21 @@
+# Personal Finances App
+
+A net worth tracker, planned with [OpenSpec](https://github.com/Fission-AI/OpenSpec): agree on what to build before writing code.
+
+**Status:** reviewing the first change. There is no app code yet. All figures are made up.
+
+## Review in this order
+
+1. [Business context](docs/context.md): the problem, the user and the decisions so far
+2. [Proposal](openspec/changes/add-net-worth-tracking/proposal.md): is this the right problem and scope?
+3. Specs: does each one define "done" correctly, and what is missing?
+   - [Net worth](openspec/changes/add-net-worth-tracking/specs/net-worth/spec.md)
+   - [Account balances](openspec/changes/add-net-worth-tracking/specs/account-balances/spec.md)
+   - [Balance import](openspec/changes/add-net-worth-tracking/specs/balance-import/spec.md)
+
+The design and task list come after these are approved.
+
+## How OpenSpec is organized
+
+- `openspec/changes/`: proposed changes, one folder each
+- `openspec/specs/`: what the app does today. It is empty until the first change is built and archived.
