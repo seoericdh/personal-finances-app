@@ -184,6 +184,7 @@ test.describe("Saved balances", () => {
   }) => {
     await page.goto("/");
     await importFixture(page, "valid-three-accounts.csv");
+    await expectImportResult(page, { added: 3, updated: 0, unchanged: 0 });
 
     await page.reload();
 

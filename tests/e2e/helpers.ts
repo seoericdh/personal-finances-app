@@ -46,3 +46,25 @@ export async function expectImportResult(
     String(counts.unchanged),
   );
 }
+
+export async function hoverChartDay(
+  page: Page,
+  index: number,
+  dayCount: number,
+) {
+  const plot = page
+    .getByTestId("net-worth-chart")
+    .locator(".recharts-cartesian-grid");
+  const box = await plot.boundingBox();
+  if (!box) {
+    throw new Error("The chart is not on the page");
+  }
+  const share = dayCount === 1 ? 0 : index / (dayCount - 1);
+  const x = Math.min(
+    Math.max(box.x + box.width * share, box.x + 1),
+    box.x + box.width - 1,
+  );
+  const y = box.y + box.height / 2;
+  await page.mouse.move(x - 8, y);
+  await page.mouse.move(x, y);
+}
