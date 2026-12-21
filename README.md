@@ -19,3 +19,13 @@ The design and task list come after these are approved.
 
 - `openspec/changes/`: proposed changes, one folder each
 - `openspec/specs/`: what the app does today. It is empty until the first change is built and archived.
+
+## Code checks
+
+- `npm run format`: formats the code with Prettier
+- `npm run lint`: checks the code with ESLint, including a rule that forbids code comments
+- `npm test`: runs the Vitest unit tests (Playwright tests will be added with the app)
+- A Claude Code hook (`.claude/hooks/check-file.sh`) runs both on every file Claude edits, and sends any errors back to Claude to fix
+- A second hook (`.claude/hooks/run-tests.sh`) runs `npm test` when Claude tries to finish, and blocks it if any test fails
+
+Run `npm install` first.
