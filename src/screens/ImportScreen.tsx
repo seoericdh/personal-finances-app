@@ -6,6 +6,10 @@ import { extractSpreadsheetId } from "../sync/googleSheetsHelpers";
 export type ImportOutcome =
   { ok: true; counts: ImportCounts } | { ok: false; error: string };
 
+export type SyncOutcome =
+  | { ok: true; counts: ImportCounts; transactions: ImportOutcome }
+  | { ok: false; error: string };
+
 type ImportScreenProps = {
   googleClientId: string;
   syncSettings: SyncSettings | null;
@@ -13,7 +17,7 @@ type ImportScreenProps = {
   isSyncing: boolean;
   onConnectSheet: (spreadsheetId: string) => void;
   onDisconnectSheet: () => void;
-  onSyncSheet: () => Promise<ImportOutcome>;
+  onSyncSheet: () => Promise<SyncOutcome>;
   onImportFile: (text: string) => Promise<ImportOutcome>;
   onImportTransactions: (text: string) => Promise<ImportOutcome>;
 };
@@ -72,8 +76,14 @@ export function ImportScreen({
 
   async function handleSyncClick() {
     setConnectError(null);
+    const synced = await onSyncSheet();
+    if (synced.ok) {
+      setOutcome({ ok: true, counts: synced.counts });
+      setTransactionOutcome(synced.transactions);
+      return;
+    }
     setTransactionOutcome(null);
-    setOutcome(await onSyncSheet());
+    setOutcome(synced);
   }
 
   async function handleFileChosen(event: ChangeEvent<HTMLInputElement>) {
@@ -182,7 +192,8 @@ export function ImportScreen({
               </button>
               {!syncSettings && (
                 <p className="sheet-meta">
-                  Connect a Google Sheet first to sync your Balance History tab.
+                  Connect a Google Sheet first to sync your Balance History and
+                  Transactions tabs.
                 </p>
               )}
             </div>
@@ -227,13 +238,37 @@ export function ImportScreen({
           {outcome.error}
         </p>
       )}
+      {outcome?.ok && (
+        <div role="status" data-testid="balances-result">
+          <p className="result-label">Balances</p>
+          <ul className="import-result">
+            <li>
+              <b data-testid="import-added">{outcome.counts.added}</b>
+              added
+            </li>
+            <li>
+              <b data-testid="import-updated">{outcome.counts.updated}</b>
+              updated
+            </li>
+            <li>
+              <b data-testid="import-unchanged">{outcome.counts.unchanged}</b>
+              unchanged
+            </li>
+          </ul>
+        </div>
+      )}
       {transactionOutcome && !transactionOutcome.ok && (
-        <p role="alert" className="import-error">
+        <p
+          role="alert"
+          className="import-error"
+          data-testid="transactions-message"
+        >
           {transactionOutcome.error}
         </p>
       )}
       {transactionOutcome?.ok && (
         <div role="status" data-testid="transactions-result">
+          <p className="result-label">Transactions</p>
           <ul className="import-result">
             <li>
               <b data-testid="transactions-added">
@@ -251,24 +286,6 @@ export function ImportScreen({
               <b data-testid="transactions-unchanged">
                 {transactionOutcome.counts.unchanged}
               </b>
-              unchanged
-            </li>
-          </ul>
-        </div>
-      )}
-      {outcome?.ok && (
-        <div role="status">
-          <ul className="import-result">
-            <li>
-              <b data-testid="import-added">{outcome.counts.added}</b>
-              added
-            </li>
-            <li>
-              <b data-testid="import-updated">{outcome.counts.updated}</b>
-              updated
-            </li>
-            <li>
-              <b data-testid="import-unchanged">{outcome.counts.unchanged}</b>
               unchanged
             </li>
           </ul>

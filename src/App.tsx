@@ -22,7 +22,11 @@ import {
   saveEvents,
   saveManualEntry,
 } from "./storage/eventStore";
-import { ImportScreen, type ImportOutcome } from "./screens/ImportScreen";
+import {
+  ImportScreen,
+  type ImportOutcome,
+  type SyncOutcome,
+} from "./screens/ImportScreen";
 import { OverviewScreen } from "./screens/OverviewScreen";
 import { loadBalances, saveBalances } from "./storage/balanceStore";
 import { loadTransactions, saveTransactions } from "./storage/transactionStore";
@@ -36,7 +40,7 @@ import {
   createGoogleAuthClient,
   type GoogleAuthClient,
 } from "./sync/googleAuth";
-import { fetchBalanceHistory } from "./sync/googleSheets";
+import { fetchBalanceHistory, fetchTransactions } from "./sync/googleSheets";
 
 const tabs = [
   { id: "overview", label: "Overview" },
@@ -119,12 +123,10 @@ export function App() {
     return persistMergedBalances(parsed.balances);
   }
 
-  async function importTransactionFile(text: string): Promise<ImportOutcome> {
-    const parsed = parseTransactionFile(text);
-    if (!parsed.ok) {
-      return parsed;
-    }
-    const merged = mergeTransactions(transactions ?? [], parsed.transactions);
+  async function persistMergedTransactions(
+    incoming: Transaction[],
+  ): Promise<ImportOutcome> {
+    const merged = mergeTransactions(transactions ?? [], incoming);
     try {
       await saveTransactions(merged.transactions);
     } catch {
@@ -135,6 +137,31 @@ export function App() {
     }
     setTransactions(merged.transactions);
     return { ok: true, counts: merged.counts };
+  }
+
+  async function importTransactionFile(text: string): Promise<ImportOutcome> {
+    const parsed = parseTransactionFile(text);
+    if (!parsed.ok) {
+      return parsed;
+    }
+    return persistMergedTransactions(parsed.transactions);
+  }
+
+  async function syncTransactions(
+    spreadsheetId: string,
+    accessToken: string,
+  ): Promise<ImportOutcome> {
+    const fetched = await fetchTransactions(spreadsheetId, accessToken);
+    if (!fetched.ok) {
+      if (fetched.unauthorized) {
+        authClientRef.current?.clearToken();
+      }
+      return {
+        ok: false,
+        error: `Transactions were not synced. ${fetched.error}`,
+      };
+    }
+    return persistMergedTransactions(fetched.transactions);
   }
 
   async function persistEvents(next: SpendingEvent[]): Promise<string | null> {
@@ -250,7 +277,7 @@ export function App() {
     setSyncSettings(null);
   }
 
-  async function handleSyncSheet(): Promise<ImportOutcome> {
+  async function handleSyncSheet(): Promise<SyncOutcome> {
     if (!syncSettings || !authClientRef.current || isSyncing) {
       return {
         ok: false,
@@ -277,15 +304,25 @@ export function App() {
       }
 
       const outcome = await persistMergedBalances(fetched.balances);
-      if (outcome.ok) {
-        const updatedSettings: SyncSettings = {
-          spreadsheetId: syncSettings.spreadsheetId,
-          lastSyncedAt: new Date().toISOString(),
-        };
-        saveSyncSettings(updatedSettings);
-        setSyncSettings(updatedSettings);
+      if (!outcome.ok) {
+        return outcome;
       }
-      return outcome;
+      const updatedSettings: SyncSettings = {
+        spreadsheetId: syncSettings.spreadsheetId,
+        lastSyncedAt: new Date().toISOString(),
+      };
+      saveSyncSettings(updatedSettings);
+      setSyncSettings(updatedSettings);
+
+      const transactionsOutcome = await syncTransactions(
+        syncSettings.spreadsheetId,
+        tokenResult.accessToken,
+      );
+      return {
+        ok: true,
+        counts: outcome.counts,
+        transactions: transactionsOutcome,
+      };
     } finally {
       setIsSyncing(false);
     }

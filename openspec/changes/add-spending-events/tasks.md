@@ -33,10 +33,10 @@ Every group starts with tests that fail for the expected reason. It ends with Pl
 
 ## 4. Sync the Transactions tab
 
-- [ ] 4.1 Extend the mock of Google so a Sync can answer a second request for the Transactions tab, without changing what the existing balance sync tests assert. Write failing tests for the new `google-sheets-sync` scenarios, using it: both tabs synced, an unchanged sheet, a missing Transactions tab, and an invalid Transactions row
-- [ ] 4.2 Build the second tab in the sync and its result message
-- [ ] 4.3 Verify the scenarios in Playwright with the mock, including that nothing contacts Google until Sync is clicked, and review screenshots of the Import tab after a sync with and without a Transactions tab
-- [ ] 4.4 Owner reviews the screenshots
+- [x] 4.1 Extend the mock of Google so a Sync can answer a second request for the Transactions tab, without changing what the existing balance sync tests assert. Write failing tests for the new `google-sheets-sync` scenarios, using it: both tabs synced, an unchanged sheet, a missing Transactions tab, and an invalid Transactions row
+- [x] 4.2 Build the second tab in the sync and its result message
+- [x] 4.3 Verify the scenarios in Playwright with the mock, including that nothing contacts Google until Sync is clicked, and review screenshots of the Import tab after a sync with and without a Transactions tab
+- [x] 4.4 Owner reviews the screenshots
 
 ## 5. Back up and restore
 

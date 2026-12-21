@@ -15,8 +15,13 @@ export type FakeSheetsResponse =
 export type GoogleSyncMock = {
   setAuthQueue: (responses: FakeAuthResponse[]) => void;
   setSheetsQueue: (responses: FakeSheetsResponse[]) => void;
+  setTransactionsQueue: (responses: FakeSheetsResponse[]) => void;
   getAuthRequests: () => Promise<Array<{ clientId: string; scope: string }>>;
   getSheetsRequests: () => Array<{ url: string; authorization: string | null }>;
+  getTransactionRequests: () => Array<{
+    url: string;
+    authorization: string | null;
+  }>;
 };
 
 const GIS_SCRIPT_URL = "https://accounts.google.com/gsi/client";
@@ -34,6 +39,7 @@ export async function installGoogleSyncMock(
   initial: {
     auth?: FakeAuthResponse[];
     sheets?: FakeSheetsResponse[];
+    transactions?: FakeSheetsResponse[];
   } = {},
 ): Promise<GoogleSyncMock> {
   let authQueue: FakeAuthResponse[] = initial.auth ?? [
@@ -42,8 +48,15 @@ export async function installGoogleSyncMock(
   let sheetsQueue: FakeSheetsResponse[] = initial.sheets ?? [
     { kind: "fixture", fileName: "valid-three-accounts.json" },
   ];
+  let transactionsQueue: FakeSheetsResponse[] = initial.transactions ?? [
+    { kind: "fixture", fileName: "valid-transactions.json" },
+  ];
   const sheetsRequests: Array<{ url: string; authorization: string | null }> =
     [];
+  const transactionRequests: Array<{
+    url: string;
+    authorization: string | null;
+  }> = [];
 
   await page.exposeFunction(
     "__playwrightNextGoogleAuth",
@@ -102,13 +115,17 @@ export async function installGoogleSyncMock(
 
   await page.route(SHEETS_API_PATTERN, async (route) => {
     const request = route.request();
-    sheetsRequests.push({
+    const isTransactionsTab = request
+      .url()
+      .includes("/values/%27Transactions%27");
+    const log = isTransactionsTab ? transactionRequests : sheetsRequests;
+    const queue = isTransactionsTab ? transactionsQueue : sheetsQueue;
+    log.push({
       url: request.url(),
       authorization: await request.headerValue("authorization"),
     });
 
-    const next =
-      sheetsQueue.length > 1 ? sheetsQueue.shift()! : sheetsQueue[0]!;
+    const next = queue.length > 1 ? queue.shift()! : queue[0]!;
 
     if (next.kind === "network-error") {
       await route.abort("failed");
@@ -142,6 +159,9 @@ export async function installGoogleSyncMock(
     setSheetsQueue(responses) {
       sheetsQueue = [...responses];
     },
+    setTransactionsQueue(responses) {
+      transactionsQueue = [...responses];
+    },
     async getAuthRequests() {
       return page.evaluate(() => {
         const calls = (
@@ -154,6 +174,9 @@ export async function installGoogleSyncMock(
     },
     getSheetsRequests() {
       return sheetsRequests;
+    },
+    getTransactionRequests() {
+      return transactionRequests;
     },
   };
 }

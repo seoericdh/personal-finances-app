@@ -5,7 +5,9 @@ import {
   classifySyncError,
   extractSpreadsheetId,
   parseSheetValues,
+  parseTransactionSheetValues,
   sheetValuesToRecords,
+  TRANSACTIONS_TAB,
 } from "../../src/sync/googleSheetsHelpers";
 
 test.each([
@@ -217,4 +219,69 @@ test("maps HTTP 400 unable to parse range to a missing Balance History tab messa
 
 test("maps network failure to a plain connection error", () => {
   expect(classifySyncError(0)).toMatch(/could not reach Google Sheets/i);
+});
+
+const TRANSACTION_HEADER = [
+  "",
+  "Date",
+  "Description",
+  "Category",
+  "Amount",
+  "Account",
+  "Transaction ID",
+];
+
+test("builds the Sheets API request URL for the Transactions tab", () => {
+  expect(TRANSACTIONS_TAB).toBe("Transactions");
+  expect(buildSheetValuesUrl("1TestSheetIdExample0001", TRANSACTIONS_TAB)).toBe(
+    "https://sheets.googleapis.com/v4/spreadsheets/1TestSheetIdExample0001/values/%27Transactions%27?valueRenderOption=FORMATTED_VALUE",
+  );
+});
+
+test("parses sheet values through the shared transaction rules", () => {
+  const result = parseTransactionSheetValues([
+    TRANSACTION_HEADER,
+    ["", "3/1/2026", "Sample Venue", "", "-$500.00", "Test Checking", "txn-1"],
+    [],
+    ["", "3/8/2026", "Sample Florist", "", "$20.00", "Test Card", "txn-2"],
+  ]);
+
+  expect(result.ok).toBe(true);
+  if (result.ok) {
+    expect(result.transactions.map((item) => item.amountCents)).toEqual([
+      -50000, 2000,
+    ]);
+  }
+});
+
+test("names the bad row and column when a transaction row is invalid", () => {
+  const result = parseTransactionSheetValues([
+    TRANSACTION_HEADER,
+    ["", "3/1/2026", "Sample Venue", "", "-$500.00", "Test Checking", "txn-1"],
+    ["", "3/2/2026", "Sample Florist", "", "oops", "Test Card", "txn-2"],
+  ]);
+
+  expect(result.ok).toBe(false);
+  if (!result.ok) {
+    expect(result.error).toMatch(/row 3/i);
+    expect(result.error).toContain("Amount");
+  }
+});
+
+test("names the missing column when the Transactions tab has no Transaction ID", () => {
+  const result = parseTransactionSheetValues([
+    ["Date", "Description", "Category", "Amount", "Account"],
+    ["3/1/2026", "Sample Venue", "", "-$500.00", "Test Checking"],
+  ]);
+
+  expect(result.ok).toBe(false);
+  if (!result.ok) {
+    expect(result.error).toContain("Transaction ID");
+  }
+});
+
+test("an empty Transactions tab is an error that says so", () => {
+  const result = parseTransactionSheetValues([]);
+
+  expect(result.ok).toBe(false);
 });

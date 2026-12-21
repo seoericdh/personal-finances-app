@@ -302,6 +302,17 @@ main {
   font-weight: 600;
 }
 
+.result-label {
+  margin: 32px 0 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.result-label + .import-result {
+  margin-top: 8px;
+}
+
 .import-result {
   margin: 32px 0 0;
   padding: 0;

@@ -2,6 +2,10 @@ import {
   parseBalanceRows,
   type ParseResult,
 } from "../balances/parseBalanceFile";
+import {
+  parseTransactionRows,
+  type TransactionParseResult,
+} from "../transactions/parseTransactionFile";
 
 export const BALANCE_HISTORY_TAB = "Balance History";
 
@@ -118,4 +122,13 @@ export function classifySyncError(
     return `The connected spreadsheet has no "${tabName}" tab.`;
   }
   return message || "Syncing from Google Sheets failed. Please try again.";
+}
+
+export const TRANSACTIONS_TAB = "Transactions";
+
+export function parseTransactionSheetValues(
+  values: string[][],
+): TransactionParseResult {
+  const { columns, rows } = sheetValuesToRecords(values);
+  return parseTransactionRows(columns, rows);
 }

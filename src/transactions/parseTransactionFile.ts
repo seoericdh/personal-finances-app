@@ -59,14 +59,10 @@ function readRow(values: Record<string, string>, rowNumber: number): RowResult {
   };
 }
 
-export function parseTransactionFile(text: string): TransactionParseResult {
-  const parsed = Papa.parse<Record<string, string>>(text, {
-    header: true,
-    skipEmptyLines: false,
-    transformHeader: (header) => header.replace(/^\uFEFF/, "").trim(),
-  });
-
-  const columns = parsed.meta.fields ?? [];
+export function parseTransactionRows(
+  columns: string[],
+  rows: Record<string, string>[],
+): TransactionParseResult {
   const missing = REQUIRED_COLUMNS.filter(
     (column) => !columns.includes(column),
   );
@@ -79,7 +75,7 @@ export function parseTransactionFile(text: string): TransactionParseResult {
   }
 
   const transactions: Transaction[] = [];
-  for (const [index, values] of parsed.data.entries()) {
+  for (const [index, values] of rows.entries()) {
     const isBlankLine = Object.values(values).every(
       (value) => (value ?? "").trim() === "",
     );
@@ -97,4 +93,13 @@ export function parseTransactionFile(text: string): TransactionParseResult {
     return { ok: false, error: "The file has no transactions in it." };
   }
   return { ok: true, transactions };
+}
+
+export function parseTransactionFile(text: string): TransactionParseResult {
+  const parsed = Papa.parse<Record<string, string>>(text, {
+    header: true,
+    skipEmptyLines: false,
+    transformHeader: (header) => header.replace(/^\uFEFF/, "").trim(),
+  });
+  return parseTransactionRows(parsed.meta.fields ?? [], parsed.data);
 }
