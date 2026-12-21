@@ -7,8 +7,8 @@ The owner's money is spread across checking, credit card and brokerage accounts,
 ## What Changes
 
 - Import account balances from a CSV file exported from the Tiller spreadsheet.
-- **Overview tab:** current net worth, change since the end of last month, and a chart over time.
-- **Accounts tab:** the balance and date for each account, warnings for out-of-date balances, and a chart per account.
+- **Overview tab:** current net worth, change since the end of last month, and a daily chart with a choice of date ranges.
+- **Accounts tab:** the balance and date for each account, warnings for out-of-date balances, and a daily chart per account.
 - **Import tab:** choose a file and see what was added.
 
 Not included:

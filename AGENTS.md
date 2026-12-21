@@ -9,6 +9,12 @@ Also follow the shared context in `../AGENTS.md`, if it exists.
 3. Write tests from the spec scenarios first, and confirm they fail for the expected reason.
 4. Then write the code that makes them pass.
 
+## Code development rules
+
+- **Verify with Playwright before moving on.** After each change, run the app in a browser with Playwright, check every requirement the change affects, and take a screenshot. Look at the screenshot and confirm it shows the expected result. Do not start the next task until this passes. If a change has no screen of its own, verify it through a screen that uses it. If that isn't possible yet, stop and say so.
+- **Show the evidence.** Report which requirements were checked and where the screenshots are. Use made-up data in them.
+- **No code comments.** Use clear names and small functions instead. Put explanations in the docs or in chat. Lines a tool needs in order to run, such as `#!/bin/sh`, are allowed.
+
 ## Rules
 
 - Never weaken, skip or delete a test to make it pass. If a test looks wrong, stop and ask.

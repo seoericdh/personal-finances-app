@@ -48,26 +48,41 @@ The system SHALL flag an account when its latest balance is more than 7 days old
 - **WHEN** the user opens Accounts
 - **THEN** the account is not flagged
 
-### Requirement: Show account history
-The system SHALL show a chart of an account's own balance when the user selects that account.
+### Requirement: Show account history by day
+The system SHALL show a chart of an account's own balance, with one figure per day, when the user selects that account.
 
 #### Scenario: Opening an account
 - **GIVEN** a checking account with 6 months of balances
 - **WHEN** the user selects it in Accounts
-- **THEN** a chart shows only that account's balance over those 6 months
+- **THEN** a chart shows only that account's daily balance over those 6 months
 
-#### Scenario: Hovering over the account chart
-- **GIVEN** an account's chart is open
-- **WHEN** the user hovers over a point
-- **THEN** they see its date and balance
+#### Scenario: Several balances on one day
+- **GIVEN** a checking account with $900 at 9:00 and $400 at 17:00 on March 10
+- **WHEN** the user views its chart
+- **THEN** March 10 shows $400
+
+#### Scenario: Day without a new balance
+- **GIVEN** a checking account with $1,000 on March 20 and $1,200 on March 23
+- **WHEN** the user views its chart
+- **THEN** March 21 and March 22 each show $1,000
+
+#### Scenario: Hovering over a day
+- **GIVEN** a checking account's chart is open and its balance on March 10 is $400
+- **WHEN** the user hovers over March 10
+- **THEN** they see March 10 and $400
 
 ### Requirement: Choose the account chart range
-The system SHALL chart the latest 12 months of an account by default, including the current month, and offer an "All time" range.
+The system SHALL chart the 12 months up to today by default, and offer "1 month", "3 months", "12 months" and "All time" ranges.
 
 #### Scenario: Default range
 - **GIVEN** an account with 15 months of balances
 - **WHEN** the user opens its chart
-- **THEN** the chart shows the latest 12 months
+- **THEN** the chart shows the 12 months up to today
+
+#### Scenario: Shorter range
+- **GIVEN** an account with 15 months of balances and today is March 20
+- **WHEN** the user chooses "1 month"
+- **THEN** the chart shows each day from February 20 through March 20
 
 #### Scenario: All time
 - **GIVEN** an account with 15 months of balances

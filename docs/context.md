@@ -63,10 +63,11 @@ Known risks:
 - **2026-12-20, new accounts:** no special handling for the jump when an account is added. It happens too rarely to matter.
 - **2026-12-20, spreadsheet:** probably Google Sheets.
 - **2026-12-20, tabs:** Overview, Accounts and Import. Spending can be added in phase 2.
-- **2026-12-20, charts:** 12 months by default with an all-time option, exact amounts on hover, and a comparison with the end of last month. Each account has its own chart.
+- **2026-12-20, charts:** daily figures, with 1-month, 3-month, 12-month and all-time ranges. 12 months is the default. Exact amounts on hover, and a comparison with the end of last month. Each account has its own chart.
 - **2026-12-20, credit card sign:** in Tiller, a negative card balance means money is owed. A positive one is a credit, such as an overpaid card, and reduces total liabilities.
 - **2026-12-20, out-of-date balances:** a balance is out of date once it is more than 7 days old.
 - **2026-12-20, import:** the first version reads a CSV file exported from the spreadsheet.
+- **2026-12-20, daily balances:** when an account has several balances in a day, use the latest by time, not the highest amount. The highest would count money twice when it moves between accounts. Days without a new balance use the last known one.
 
 ## Open questions
 

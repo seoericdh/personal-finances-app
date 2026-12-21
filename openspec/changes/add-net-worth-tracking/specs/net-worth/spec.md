@@ -53,27 +53,47 @@ The system SHALL show the change in net worth since the end of the previous cale
 - **WHEN** the user opens Overview
 - **THEN** no comparison is shown
 
-### Requirement: Chart net worth by month
-The system SHALL chart net worth at the end of each month, with the current month showing net worth to date.
+### Requirement: Use one balance per account per day
+The system SHALL use the latest balance of the day, by time, when an account has more than one balance on the same date.
 
-#### Scenario: Account has no balance on the last day of the month
-- **GIVEN** the only account is checking, with $1,000 on March 20 and no later March balance
-- **WHEN** net worth for the end of March is calculated
-- **THEN** it is $1,000
+#### Scenario: Card is paid off during the day
+- **GIVEN** checking was $5,000 at 9:00 and $3,500 at 17:00 on March 10
+- **AND** the credit card was -$1,500 at 9:00 and $0 at 17:00 on March 10
+- **WHEN** net worth for March 10 is calculated
+- **THEN** it is $3,500
+
+#### Scenario: Latest balance is not the highest
+- **GIVEN** the only account is checking, with $900 at 9:00 and $400 at 17:00 on March 10
+- **WHEN** net worth for March 10 is calculated
+- **THEN** it is $400
+
+### Requirement: Chart net worth by day
+The system SHALL chart one net worth figure per day, from the first day with a balance through today, using each account's last known balance on days without a new one.
+
+#### Scenario: Day without a new balance
+- **GIVEN** the only account is checking, with $1,000 on March 20 and $1,200 on March 23
+- **WHEN** the user views the chart
+- **THEN** March 21 and March 22 each show $1,000
+- **AND** March 23 shows $1,200
 
 #### Scenario: Short history
-- **GIVEN** balances in only the 2 most recent months
+- **GIVEN** the first balance is from 10 days ago
 - **WHEN** the user opens Overview
-- **THEN** the chart shows those 2 months
-- **AND** earlier months are not shown as $0
+- **THEN** the chart starts on that day
+- **AND** earlier days are not shown as $0
 
 ### Requirement: Choose the chart range
-The system SHALL chart the latest 12 months by default, including the current month, and offer an "All time" range.
+The system SHALL chart the 12 months up to today by default, and offer "1 month", "3 months", "12 months" and "All time" ranges.
 
 #### Scenario: Default range
 - **GIVEN** 15 months of balances
 - **WHEN** the user opens Overview
-- **THEN** the chart shows the latest 12 months
+- **THEN** the chart shows the 12 months up to today
+
+#### Scenario: Shorter range
+- **GIVEN** 15 months of balances and today is March 20
+- **WHEN** the user chooses "1 month"
+- **THEN** the chart shows each day from February 20 through March 20
 
 #### Scenario: All time
 - **GIVEN** 15 months of balances
@@ -81,12 +101,12 @@ The system SHALL chart the latest 12 months by default, including the current mo
 - **THEN** the chart shows all 15 months
 
 ### Requirement: Show amounts on hover
-The system SHALL show the date, net worth, total assets and total liabilities for the chart point the user hovers over.
+The system SHALL show the exact date, net worth, total assets and total liabilities for the day the user hovers over.
 
-#### Scenario: Hovering over a month
-- **GIVEN** February ended with assets of $23,000 and liabilities of $1,500
-- **WHEN** the user hovers over February
-- **THEN** they see the date, net worth of $21,500, assets of $23,000 and liabilities of $1,500
+#### Scenario: Hovering over a day
+- **GIVEN** February 12 has assets of $23,000 and liabilities of $1,500
+- **WHEN** the user hovers over February 12
+- **THEN** they see February 12, net worth of $21,500, assets of $23,000 and liabilities of $1,500
 
 ### Requirement: Warn when the total may be misleading
 The system SHALL show a warning beside net worth when an included balance is out of date or an account has been left out.
