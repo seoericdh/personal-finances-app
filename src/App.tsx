@@ -2,6 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import { listAccounts } from "./balances/accounts";
 import { mergeBalances } from "./balances/mergeBalances";
 import { parseBalanceFile } from "./balances/parseBalanceFile";
+import { mergeTransactions } from "./transactions/mergeTransactions";
+import { parseTransactionFile } from "./transactions/parseTransactionFile";
+import type { Transaction } from "./transactions/types";
 import type { Balance } from "./balances/types";
 import { dailyHistory } from "./netWorth/history";
 import { summarizeNetWorth } from "./netWorth/netWorth";
@@ -9,6 +12,7 @@ import { AccountsScreen } from "./screens/AccountsScreen";
 import { ImportScreen, type ImportOutcome } from "./screens/ImportScreen";
 import { OverviewScreen } from "./screens/OverviewScreen";
 import { loadBalances, saveBalances } from "./storage/balanceStore";
+import { loadTransactions, saveTransactions } from "./storage/transactionStore";
 import {
   clearSyncSettings,
   loadSyncSettings,
@@ -35,6 +39,7 @@ const GOOGLE_CLIENT_ID = (import.meta.env.VITE_GOOGLE_CLIENT_ID ?? "").trim();
 export function App() {
   const [selectedTab, setSelectedTab] = useState<TabId>("overview");
   const [balances, setBalances] = useState<Balance[] | null>(null);
+  const [transactions, setTransactions] = useState<Transaction[] | null>(null);
   const [storageFailed, setStorageFailed] = useState(false);
   const [syncSettings, setSyncSettings] = useState<SyncSettings | null>(() =>
     loadSyncSettings(),
@@ -49,7 +54,13 @@ export function App() {
   }
 
   useEffect(() => {
-    loadBalances().then(setBalances, () => setStorageFailed(true));
+    Promise.all([loadBalances(), loadTransactions()]).then(
+      ([loadedBalances, loadedTransactions]) => {
+        setBalances(loadedBalances);
+        setTransactions(loadedTransactions);
+      },
+      () => setStorageFailed(true),
+    );
   }, []);
 
   async function persistMergedBalances(
@@ -74,6 +85,24 @@ export function App() {
       return parsed;
     }
     return persistMergedBalances(parsed.balances);
+  }
+
+  async function importTransactionFile(text: string): Promise<ImportOutcome> {
+    const parsed = parseTransactionFile(text);
+    if (!parsed.ok) {
+      return parsed;
+    }
+    const merged = mergeTransactions(transactions ?? [], parsed.transactions);
+    try {
+      await saveTransactions(merged.transactions);
+    } catch {
+      return {
+        ok: false,
+        error: "The transactions could not be saved in this browser.",
+      };
+    }
+    setTransactions(merged.transactions);
+    return { ok: true, counts: merged.counts };
   }
 
   function handleConnectSheet(spreadsheetId: string) {
@@ -137,7 +166,7 @@ export function App() {
       <p role="alert">Saved balances could not be opened in this browser.</p>
     );
   }
-  if (balances === null) {
+  if (balances === null || transactions === null) {
     return null;
   }
 
@@ -200,6 +229,7 @@ export function App() {
               onDisconnectSheet={handleDisconnectSheet}
               onSyncSheet={handleSyncSheet}
               onImportFile={importBalanceFile}
+              onImportTransactions={importTransactionFile}
             />
           )}
         </div>

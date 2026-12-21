@@ -15,6 +15,7 @@ type ImportScreenProps = {
   onDisconnectSheet: () => void;
   onSyncSheet: () => Promise<ImportOutcome>;
   onImportFile: (text: string) => Promise<ImportOutcome>;
+  onImportTransactions: (text: string) => Promise<ImportOutcome>;
 };
 
 function formatLastSynced(iso: string, timeZone: string): string {
@@ -42,10 +43,13 @@ export function ImportScreen({
   onDisconnectSheet,
   onSyncSheet,
   onImportFile,
+  onImportTransactions,
 }: ImportScreenProps) {
   const [sheetInput, setSheetInput] = useState("");
   const [connectError, setConnectError] = useState<string | null>(null);
   const [outcome, setOutcome] = useState<ImportOutcome | null>(null);
+  const [transactionOutcome, setTransactionOutcome] =
+    useState<ImportOutcome | null>(null);
 
   function handleConnectSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -68,6 +72,7 @@ export function ImportScreen({
 
   async function handleSyncClick() {
     setConnectError(null);
+    setTransactionOutcome(null);
     setOutcome(await onSyncSheet());
   }
 
@@ -79,7 +84,22 @@ export function ImportScreen({
     }
     const text = await file.text();
     input.value = "";
+    setTransactionOutcome(null);
     setOutcome(await onImportFile(text));
+  }
+
+  async function handleTransactionsChosen(
+    event: ChangeEvent<HTMLInputElement>,
+  ) {
+    const input = event.target;
+    const file = input.files?.[0];
+    if (!file) {
+      return;
+    }
+    const text = await file.text();
+    input.value = "";
+    setOutcome(null);
+    setTransactionOutcome(await onImportTransactions(text));
   }
 
   const hasClientId = googleClientId.trim().length > 0;
@@ -186,10 +206,55 @@ export function ImportScreen({
         </label>
       </section>
 
+      <section className="import-section">
+        <h2>Upload transactions</h2>
+        <p>
+          In Google Sheets, open the Transactions tab and download it as a CSV
+          file. Then choose that file here.
+        </p>
+        <label className="primary-button file-button">
+          Choose transactions file
+          <input
+            type="file"
+            accept=".csv,text/csv"
+            onChange={handleTransactionsChosen}
+          />
+        </label>
+      </section>
+
       {outcome && !outcome.ok && (
         <p role="alert" className="import-error">
           {outcome.error}
         </p>
+      )}
+      {transactionOutcome && !transactionOutcome.ok && (
+        <p role="alert" className="import-error">
+          {transactionOutcome.error}
+        </p>
+      )}
+      {transactionOutcome?.ok && (
+        <div role="status" data-testid="transactions-result">
+          <ul className="import-result">
+            <li>
+              <b data-testid="transactions-added">
+                {transactionOutcome.counts.added}
+              </b>
+              added
+            </li>
+            <li>
+              <b data-testid="transactions-updated">
+                {transactionOutcome.counts.updated}
+              </b>
+              updated
+            </li>
+            <li>
+              <b data-testid="transactions-unchanged">
+                {transactionOutcome.counts.unchanged}
+              </b>
+              unchanged
+            </li>
+          </ul>
+        </div>
       )}
       {outcome?.ok && (
         <div role="status">

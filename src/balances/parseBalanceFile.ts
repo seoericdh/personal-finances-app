@@ -1,4 +1,5 @@
 import Papa from "papaparse";
+import { readDate } from "./readDate";
 import { parseAmount } from "./money";
 import type { Balance, BalanceMoment } from "./types";
 
@@ -18,28 +19,7 @@ export type ParseResult =
 
 type RowResult = { ok: true; balance: Balance } | { ok: false; error: string };
 
-const DATE_PATTERN = /^(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})$/;
 const TIME_PATTERN = /^(\d{1,2}):(\d{2})\s*(AM|PM)$/i;
-
-function readDate(
-  text: string,
-): { year: number; month: number; day: number } | null {
-  const match = DATE_PATTERN.exec(text);
-  if (!match) {
-    return null;
-  }
-  const month = Number(match[1]);
-  const day = Number(match[2]);
-  const year =
-    match[3]!.length === 2 ? 2000 + Number(match[3]) : Number(match[3]);
-
-  const check = new Date(Date.UTC(year, month - 1, day));
-  const isRealDate =
-    check.getUTCFullYear() === year &&
-    check.getUTCMonth() === month - 1 &&
-    check.getUTCDate() === day;
-  return isRealDate ? { year, month, day } : null;
-}
 
 function readTime(text: string): { hour: number; minute: number } | null {
   const match = TIME_PATTERN.exec(text);
