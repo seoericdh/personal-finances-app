@@ -25,6 +25,21 @@ The system SHALL show net worth as total assets minus total liabilities, using t
 - **WHEN** the user opens Overview
 - **THEN** net worth is -$500
 
+### Requirement: Read credit card balances by sign
+The system SHALL treat a negative credit card balance as money owed and a positive one as a credit in the owner's favor.
+
+#### Scenario: Money is owed
+- **GIVEN** an imported checking balance of $5,000 and an imported credit card balance of -$1,500
+- **WHEN** the user opens Overview
+- **THEN** liabilities are $1,500
+- **AND** net worth is $3,500
+
+#### Scenario: One card is overpaid
+- **GIVEN** imported balances of $5,000 for checking, -$1,500 for card A and $50 for card B
+- **WHEN** the user opens Overview
+- **THEN** liabilities are $1,450
+- **AND** net worth is $3,550
+
 ### Requirement: Compare with last month
 The system SHALL show the change in net worth since the end of the previous calendar month.
 

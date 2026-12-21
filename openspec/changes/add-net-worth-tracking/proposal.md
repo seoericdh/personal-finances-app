@@ -21,12 +21,6 @@ Not included:
 - Comparison with a year ago.
 - Special handling when a newly added account makes net worth jump. It happens too rarely to matter.
 
-Undecided, for review:
-
-- Whether credit card balances in the real spreadsheet are positive or negative when money is owed. The specs do not cover negative liability balances until this is known.
-- Whether 7 days is the right limit for an out-of-date balance.
-- Whether CSV import is acceptable for the first version.
-
 ## Capabilities
 
 ### New Capabilities

@@ -14,6 +14,19 @@ The system SHALL list every imported account with its name, institution, latest 
 - **WHEN** the user opens Accounts
 - **THEN** each account shows its name, institution, latest balance and balance date
 
+### Requirement: Label credit card balances
+The system SHALL show each credit card balance as an amount owed or a credit, without a minus sign.
+
+#### Scenario: Money is owed
+- **GIVEN** an imported credit card balance of -$1,500
+- **WHEN** the user opens Accounts
+- **THEN** the card shows "$1,500 owed"
+
+#### Scenario: Card is overpaid
+- **GIVEN** an imported credit card balance of $50
+- **WHEN** the user opens Accounts
+- **THEN** the card shows "$50 credit"
+
 ### Requirement: Flag unclassified accounts
 The system SHALL flag any account that is marked as neither an asset nor a liability.
 

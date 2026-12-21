@@ -44,6 +44,7 @@ Source: https://help.tiller.com/en/articles/821562-understanding-the-balance-his
 
 Known risks:
 - A Tiller user reported a mortgage balance switching from positive to negative partway through its history, while its Class stayed "Liability". Source: https://community.tillerhq.com/t/mortgage-balance-incorrectly-reported-as-a-negative-number/12248
+- The app relies on card balances being negative when money is owed. If a card's sign flips, its debt would be read as a credit. Tiller says to enter debts as positive numbers for manual accounts, so a card added by hand would be misread.
 - Accounts may not all update on the same day.
 - Past balances are probably not supplied for newly linked accounts (users report this; no official statement found). History would then start on the day each account is connected, unless older balances are added to the sheet. Source: https://community.tiller.com/t/tips-on-backfilling-balance-history-for-newly-added-accounts/5333
 - If older balances are added for only some accounts, past net worth will be wrong for those months.
@@ -63,9 +64,10 @@ Known risks:
 - **2026-12-20, spreadsheet:** probably Google Sheets.
 - **2026-12-20, tabs:** Overview, Accounts and Import. Spending can be added in phase 2.
 - **2026-12-20, charts:** 12 months by default with an all-time option, exact amounts on hover, and a comparison with the end of last month. Each account has its own chart.
+- **2026-12-20, credit card sign:** in Tiller, a negative card balance means money is owed. A positive one is a credit, such as an overpaid card, and reduces total liabilities.
+- **2026-12-20, out-of-date balances:** a balance is out of date once it is more than 7 days old.
+- **2026-12-20, import:** the first version reads a CSV file exported from the spreadsheet.
 
 ## Open questions
 
-1. In the owner's real sheet, are credit card balances positive or negative when money is owed? This decides how to treat an overpaid card or a flipped sign. For manual accounts, Tiller says to enter liabilities as positive numbers; bank-fed accounts are unconfirmed.
-2. (proposed) Is a balance out of date after more than 7 days?
-3. (proposed) Is importing a CSV file exported from Google Sheets fine for the first version, with a live connection later?
+None right now.
