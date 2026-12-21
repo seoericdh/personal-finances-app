@@ -1,0 +1,4 @@
+,Date,Time,Account,Account #,Account ID,Balance ID,Institution,Balance,Month,Week,Type,Class,Account Status,Date Added,Source
+,3/18/26,5:00 PM,Test Checking,0000,acct-checking,bal-0038,Sample Bank,"$5,000.00",3/1/26,3/15/26,checking,Asset,ACTIVE,3/18/2026,Test
+,3/18/26,5:00 PM,Card A,0000,acct-card-a,bal-0039,Sample Card Co,"$1,500.00",3/1/26,3/15/26,credit card,Liability,ACTIVE,3/18/2026,Test
+,3/18/26,5:00 PM,Card B,0000,acct-card-b,bal-0040,Sample Card Co,-$50.00,3/1/26,3/15/26,credit card,Liability,ACTIVE,3/18/2026,Test

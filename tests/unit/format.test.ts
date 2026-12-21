@@ -1,5 +1,9 @@
 import { expect, test } from "vitest";
-import { formatAccountBalance, formatDay } from "../../src/balances/format";
+import {
+  formatAccountBalance,
+  formatDay,
+  formatMonthName,
+} from "../../src/balances/format";
 
 test("money owed on a credit card is shown as owed, without a minus sign", () => {
   expect(
@@ -37,4 +41,9 @@ test("other accounts show their balance in whole dollars", () => {
 
 test("a day is shown with its month, day and year", () => {
   expect(formatDay("2026-03-18")).toBe("Mar 18, 2026");
+});
+
+test("a month is named in full", () => {
+  expect(formatMonthName("2026-02-28")).toBe("February");
+  expect(formatMonthName("2025-12-31")).toBe("December");
 });

@@ -142,6 +142,38 @@ test("a blank Class is unclassified, and the others are classified", () => {
   );
 });
 
+test.each(["credit card", "Credit Card", "CREDIT", "credit"])(
+  "a credit card is recognized by the Type %j",
+  (type) => {
+    const [only] = listAccounts(
+      [
+        {
+          ...instantBalance("acct-a", "2026-03-18T20:00:00.000Z", 150000),
+          type,
+        },
+      ],
+      options,
+    );
+    expect(only?.kind).toBe("credit-card");
+  },
+);
+
+test.each(["checking", "OTHER", "credit union"])(
+  "an account with the Type %j is not a credit card",
+  (type) => {
+    const [only] = listAccounts(
+      [
+        {
+          ...instantBalance("acct-a", "2026-03-18T20:00:00.000Z", 150000),
+          type,
+        },
+      ],
+      options,
+    );
+    expect(only?.kind).toBe("other");
+  },
+);
+
 test("a credit card is recognized by its Type", () => {
   expect(account("cards.csv", "Owed Card").kind).toBe("credit-card");
   expect(account("valid-three-accounts.csv", "Test Checking").kind).toBe(

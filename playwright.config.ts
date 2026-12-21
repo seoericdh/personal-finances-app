@@ -12,6 +12,7 @@ export default defineConfig({
     baseURL: APP_URL,
     timezoneId: FIXED_TIME_ZONE,
     locale: "en-US",
+    reducedMotion: "reduce",
     trace: "retain-on-failure",
   },
   projects: [
