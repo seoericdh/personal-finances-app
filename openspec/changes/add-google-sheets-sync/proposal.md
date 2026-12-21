@@ -33,6 +33,6 @@ None. Manual CSV import (`balance-import`) continues working unchanged alongside
 ## Impact
 
 - Reuses and refactors [parseBalanceFile.ts](../../../src/balances/parseBalanceFile.ts) so CSV import and Google Sheets sync share the same row-validation function, while keeping calculations separate from screens.
-- Updates [ImportScreen.tsx](../../../src/screens/ImportScreen.tsx), [App.tsx](../../../src/App.tsx), and browser storage ([balanceStore.ts](../../../src/storage/balanceStore.ts) or a sibling settings store) to manage the linked sheet and sync state.
+- Updates [ImportScreen.tsx](../../../src/screens/ImportScreen.tsx), [App.tsx](../../../src/App.tsx), and a new settings module (`src/storage/syncSettingsStore.ts`, using `localStorage`) to manage the linked sheet and sync state. The balances database ([balanceStore.ts](../../../src/storage/balanceStore.ts)) is not changed.
 - Introduces outbound network requests exclusively to Google Identity Services and the Google Sheets API when the user initiates a sync (never during automated tests, which mock Google responses with made-up data).
 - Requires a one-time Google Cloud Console setup (free tier, Testing mode with the owner's Gmail as a test user) and a local gitignored `.env.local` variable (`VITE_GOOGLE_CLIENT_ID`).

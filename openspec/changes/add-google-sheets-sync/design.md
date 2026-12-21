@@ -24,7 +24,8 @@ Today the app is 100% client-side (React + TypeScript + Vite + IndexedDB) and im
 |       ^                                                   |          |
 |       | (shared validation)                               v          |
 |  [parseBalanceFile()] (CSV fallback)               [IndexedDB]       |
-|                                               (balances + settings)  |
+|                                               (balances only)        |
+|  [syncSettingsStore] -> localStorage (sheet ID, last synced)         |
 +----------------------------------------------------------------------+
 ```
 
@@ -77,12 +78,14 @@ Extract `parseBalanceRows(columns: string[], rows: Record<string, string>[])` in
 - `parseSheetValues(values: string[][])` converts the 2D array (header row + data rows, skipping blank rows while keeping spreadsheet row numbers accurate) and delegates to `parseBalanceRows`.
 - All existing CSV validation, error messages ("Row N: ..."), all-or-nothing rejection, UTC handling, and `mergeBalances` behavior stay identical for both sources.
 
-### Store `spreadsheetId` and `lastSyncedAt` in IndexedDB
+### Store `spreadsheetId` and `lastSyncedAt` in `localStorage`
 
-Upgrade IndexedDB from version `1` to version `2` in `src/storage/balanceStore.ts` (or add a `syncSettings` object store in the same `personal-finances` database) to store `{ spreadsheetId: string; lastSyncedAt: string | null }`.
+Keep the two settings, `{ spreadsheetId: string; lastSyncedAt: string | null }`, in the browser's `localStorage` behind a small storage module (`src/storage/syncSettingsStore.ts`). The IndexedDB database stays at version `1`, and `balanceStore.ts` is not changed.
 
-- Keeps all local app state in one place alongside `balances`, and clearing browser site data clears both cleanly.
-- *Alternative:* `localStorage` is simpler for two strings, and is also acceptable if we prefer avoiding an IndexedDB schema version bump. Either way, keep it behind a small storage module (`src/storage/syncSettingsStore.ts`).
+- Upgrading IndexedDB to version `2` would run its upgrade step against the owner's real saved balances. The current step creates the `balances` store without checking whether it exists, so a bump would throw, cancel the upgrade and lock the app out. Tests always start with an empty browser, so they would never catch it. `localStorage` has no versions and no upgrades, so this risk does not exist.
+- Clearing site data still clears the balances and the settings together.
+- Store the values as JSON under one key. A missing or unreadable value means "not connected", and never an error.
+- *Alternative:* a second IndexedDB store at version `2`. It would also need every file that opens the database to share one open function and one version number, plus a test that plants a version `1` database before loading the app.
 
 ### Configuration via gitignored `.env.local`
 

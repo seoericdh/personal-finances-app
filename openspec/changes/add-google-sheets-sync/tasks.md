@@ -11,7 +11,7 @@ Every group starts with failing tests written from `specs/google-sheets-sync/spe
 ## 2. Connect, persist, and disconnect a Google Sheet
 
 - [ ] 2.1 Write failing Playwright tests in `tests/e2e/google-sheets-sync.spec.ts` for connecting by full URL, connecting by bare ID, rejecting invalid/blank input, persisting the connection across page reloads, disconnecting without deleting saved balances, and showing the setup message when `VITE_GOOGLE_CLIENT_ID` is not configured while keeping CSV import working. Confirm they fail for the expected reason.
-- [ ] 2.2 Add `.env.example` documenting `VITE_GOOGLE_CLIENT_ID` (keeping `.env.local` gitignored) and add local settings storage (`src/storage/syncSettingsStore.ts` or an upgraded IndexedDB store) to persist `spreadsheetId` and `lastSyncedAt`. Verify `npm run typecheck` and `npm run lint` pass.
+- [ ] 2.2 Add `.env.example` documenting `VITE_GOOGLE_CLIENT_ID` (keeping `.env.local` gitignored) and add local settings storage in `localStorage` (`src/storage/syncSettingsStore.ts`, leaving the IndexedDB balances database untouched) to persist `spreadsheetId` and `lastSyncedAt`. Verify `npm run typecheck` and `npm run lint` pass.
 - [ ] 2.3 Build the Google Sheets connection UI on `src/screens/ImportScreen.tsx` (paste URL/ID form, connected state, disconnect button, and missing-Client-ID guidance) alongside the existing CSV upload control. Verify the Group 2 Playwright scenarios pass and review desktop and phone screenshots.
 
 ## 3. Browser-only Google Sign-In and Balance History sync
