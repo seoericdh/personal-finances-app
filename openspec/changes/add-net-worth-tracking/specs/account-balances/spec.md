@@ -27,6 +27,11 @@ The system SHALL show each credit card balance as an amount owed or a credit, wi
 - **WHEN** the user opens Accounts
 - **THEN** the card shows "$50 credit"
 
+#### Scenario: Nothing is owed
+- **GIVEN** an imported credit card balance of $0
+- **WHEN** the user opens Accounts
+- **THEN** the card shows "No balance"
+
 ### Requirement: Flag unclassified accounts
 The system SHALL flag any account that is marked as neither an asset nor a liability.
 

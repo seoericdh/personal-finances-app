@@ -65,6 +65,7 @@ Known risks:
 - **2026-12-20, tabs:** Overview, Accounts and Import. Spending can be added in phase 2.
 - **2026-12-20, charts:** daily figures, with 1-month, 3-month, 12-month and all-time ranges. 12 months is the default. Exact amounts on hover, and a comparison with the end of last month. Each account has its own chart.
 - **2026-12-20, credit card sign:** in the owner's real export, a positive card balance means money is owed. A negative one is a credit, such as an overpaid card, and reduces total liabilities. This reverses the first version of this decision, which assumed the opposite before a real export was checked.
+- **2026-12-20, amounts on screen:** whole dollars only, rounded, with no cents. A credit card with exactly nothing owed shows "No balance".
 - **2026-12-20, time zone:** Tiller's Date and Time are UTC. Each balance is placed on the day it falls on in the owner's own time zone, so an evening balance is not dated the next day. Balances entered by hand, which have no time, are not converted.
 - **2026-12-20, repeated rows:** rows with the same account, date and time are one balance, even with different Balance IDs. The real export has such rows. If their amounts differ, the largest is kept.
 - **2026-12-20, out-of-date balances:** a balance is out of date once it is more than 7 days old.

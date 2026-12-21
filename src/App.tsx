@@ -1,7 +1,12 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { listAccounts } from "./balances/accounts";
+import { mergeBalances } from "./balances/mergeBalances";
+import { parseBalanceFile } from "./balances/parseBalanceFile";
+import type { Balance } from "./balances/types";
 import { AccountsScreen } from "./screens/AccountsScreen";
-import { ImportScreen } from "./screens/ImportScreen";
+import { ImportScreen, type ImportOutcome } from "./screens/ImportScreen";
 import { OverviewScreen } from "./screens/OverviewScreen";
+import { loadBalances, saveBalances } from "./storage/balanceStore";
 
 const tabs = [
   { id: "overview", label: "Overview" },
@@ -11,9 +16,48 @@ const tabs = [
 
 type TabId = (typeof tabs)[number]["id"];
 
+const TIME_ZONE = Intl.DateTimeFormat().resolvedOptions().timeZone;
+
 export function App() {
   const [selectedTab, setSelectedTab] = useState<TabId>("overview");
-  const importedBalanceCount = 0;
+  const [balances, setBalances] = useState<Balance[] | null>(null);
+  const [storageFailed, setStorageFailed] = useState(false);
+
+  useEffect(() => {
+    loadBalances().then(setBalances, () => setStorageFailed(true));
+  }, []);
+
+  async function importBalanceFile(text: string): Promise<ImportOutcome> {
+    const parsed = parseBalanceFile(text);
+    if (!parsed.ok) {
+      return parsed;
+    }
+    const merged = mergeBalances(balances ?? [], parsed.balances);
+    try {
+      await saveBalances(merged.balances);
+    } catch {
+      return {
+        ok: false,
+        error: "The balances could not be saved in this browser.",
+      };
+    }
+    setBalances(merged.balances);
+    return { ok: true, counts: merged.counts };
+  }
+
+  if (storageFailed) {
+    return (
+      <p role="alert">Saved balances could not be opened in this browser.</p>
+    );
+  }
+  if (balances === null) {
+    return null;
+  }
+
+  const accounts = listAccounts(balances, {
+    today: new Date(),
+    timeZone: TIME_ZONE,
+  });
 
   return (
     <div className="app">
@@ -44,12 +88,14 @@ export function App() {
         >
           {selectedTab === "overview" && (
             <OverviewScreen
-              hasBalances={importedBalanceCount > 0}
+              hasBalances={balances.length > 0}
               onImport={() => setSelectedTab("import")}
             />
           )}
-          {selectedTab === "accounts" && <AccountsScreen />}
-          {selectedTab === "import" && <ImportScreen />}
+          {selectedTab === "accounts" && <AccountsScreen accounts={accounts} />}
+          {selectedTab === "import" && (
+            <ImportScreen onImportFile={importBalanceFile} />
+          )}
         </div>
       </main>
     </div>

@@ -37,7 +37,7 @@ They receive balances, today's date and the user's time zone, and return figures
 
 ### Money is stored as whole cents
 
-Decimal numbers cause small rounding errors when added. *Alternative:* a decimal library adds a dependency for a problem whole numbers already solve.
+Decimal numbers cause small rounding errors when added. *Alternative:* a decimal library adds a dependency for a problem whole numbers already solve. Screens show whole dollars, rounded, to keep them simple. The cents stay in storage, so totals are added exactly and rounded only for display.
 
 ### A balance is identified by account ID, date and time
 
