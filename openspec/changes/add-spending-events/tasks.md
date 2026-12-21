@@ -40,10 +40,10 @@ Every group starts with tests that fail for the expected reason. It ends with Pl
 
 ## 5. Back up and restore
 
-- [ ] 5.1 Write failing tests for saving to a file, restoring, replacing, cancelling, an invalid file, missing tagged transactions and their message, and that using events makes no outside requests
-- [ ] 5.2 Build saving events to a file and restoring from it, and the message about tagged transactions that are not imported
-- [ ] 5.3 Verify the scenarios in Playwright and review screenshots of the restore confirmation, an invalid file error, and an event with the missing transactions message
-- [ ] 5.4 Owner reviews the screenshots
+- [x] 5.1 Write failing tests for saving to a file, restoring, replacing, cancelling, an invalid file, missing tagged transactions and their message, and that using events makes no outside requests
+- [x] 5.2 Build saving events to a file and restoring from it, and the message about tagged transactions that are not imported
+- [x] 5.3 Verify the scenarios in Playwright and review screenshots of the restore confirmation, an invalid file error, and an event with the missing transactions message
+- [x] 5.4 Owner reviews the screenshots
 
 ## 6. Final check
 

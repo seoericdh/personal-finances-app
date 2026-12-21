@@ -798,3 +798,28 @@ main {
     transition-duration: 0.01ms !important;
   }
 }
+
+.backup-section {
+  margin-top: 32px;
+}
+
+.backup-section h2 {
+  margin: 0 0 8px;
+}
+
+.backup-section > p {
+  margin: 0 0 16px;
+  color: var(--ink-2);
+}
+
+.backup-section .confirm-box,
+.backup-section .import-error {
+  margin-top: 16px;
+}
+
+.event-note {
+  margin: 16px 0 0;
+  padding: 12px 16px;
+  border: 1px solid var(--ink);
+  border-radius: 8px;
+}

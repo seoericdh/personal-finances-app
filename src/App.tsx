@@ -10,6 +10,7 @@ import { dailyHistory } from "./netWorth/history";
 import { summarizeNetWorth } from "./netWorth/netWorth";
 import { AccountsScreen } from "./screens/AccountsScreen";
 import { EventsScreen } from "./screens/EventsScreen";
+import type { EventData } from "./events/backupFile";
 import type { EventTag, ManualEntry, SpendingEvent } from "./events/types";
 import {
   deleteEventAndItsData,
@@ -18,6 +19,7 @@ import {
   loadManualEntries,
   removeEventTag,
   removeManualEntry,
+  replaceEventData,
   saveEventTags,
   saveEvents,
   saveManualEntry,
@@ -189,6 +191,18 @@ export function App() {
         event.id === eventId ? { ...event, ...change } : event,
       ),
     );
+  }
+
+  async function restoreEvents(data: EventData): Promise<string | null> {
+    try {
+      await replaceEventData(data);
+    } catch {
+      return "The events could not be restored in this browser.";
+    }
+    setEvents(data.events);
+    setEventTags(data.tags);
+    setManualEntries(data.manualEntries);
+    return null;
   }
 
   async function deleteEvent(eventId: string): Promise<string | null> {
@@ -420,6 +434,7 @@ export function App() {
                 changeEvent(eventId, { budgetCents })
               }
               onDeleteEvent={deleteEvent}
+              onRestoreEvents={restoreEvents}
             />
           )}
         </div>

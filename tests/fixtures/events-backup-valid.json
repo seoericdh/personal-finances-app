@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "events": [
+    {
+      "id": "e-wedding",
+      "name": "Wedding",
+      "budgetCents": 500000
+    }
+  ],
+  "tags": [
+    {
+      "transactionId": "txn-0001",
+      "eventId": "e-wedding"
+    },
+    {
+      "transactionId": "txn-0002",
+      "eventId": "e-wedding"
+    }
+  ],
+  "manualEntries": [
+    {
+      "id": "m-1",
+      "eventId": "e-wedding",
+      "date": "2026-03-08",
+      "description": "Sample cash tip",
+      "amountCents": -5000
+    }
+  ]
+}

@@ -1,3 +1,4 @@
+import type { EventData } from "../events/backupFile";
 import type { EventTag, ManualEntry, SpendingEvent } from "../events/types";
 import { STORES, deleteItem, loadAll, openDatabase, saveAll } from "./database";
 
@@ -75,4 +76,38 @@ export function saveManualEntry(entry: ManualEntry): Promise<void> {
 
 export function removeManualEntry(entryId: string): Promise<void> {
   return deleteItem(STORES.manualEntries.name, entryId);
+}
+
+export async function replaceEventData(data: EventData): Promise<void> {
+  const database = await openDatabase();
+  return new Promise((resolve, reject) => {
+    const transaction = database.transaction(
+      [STORES.events.name, STORES.eventTags.name, STORES.manualEntries.name],
+      "readwrite",
+    );
+    const contents: Array<[string, unknown[]]> = [
+      [STORES.events.name, data.events],
+      [STORES.eventTags.name, data.tags],
+      [STORES.manualEntries.name, data.manualEntries],
+    ];
+    for (const [name, items] of contents) {
+      const store = transaction.objectStore(name);
+      store.clear();
+      for (const item of items) {
+        store.put(item);
+      }
+    }
+    transaction.oncomplete = () => {
+      database.close();
+      resolve();
+    };
+    transaction.onerror = () => {
+      database.close();
+      reject(transaction.error);
+    };
+    transaction.onabort = () => {
+      database.close();
+      reject(transaction.error);
+    };
+  });
 }

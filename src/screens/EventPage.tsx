@@ -50,6 +50,12 @@ function describeBudget(remainingCents: number) {
   return { text: `${formatMoney(-remainingCents)} over budget`, isOver: true };
 }
 
+function describeMissing(count: number): string {
+  return count === 1
+    ? "1 tagged transaction is not imported. Its total is incomplete until it is imported."
+    : `${count} tagged transactions are not imported. Its total is incomplete until they are imported.`;
+}
+
 export function EventPage({
   event,
   events,
@@ -139,6 +145,12 @@ export function EventPage({
         {formatMoney(summary.totalCents)}
       </p>
       <p className="event-caption">spent so far</p>
+
+      {summary.missingTransactionCount > 0 && (
+        <p className="event-note" data-testid="missing-transactions">
+          {describeMissing(summary.missingTransactionCount)}
+        </p>
+      )}
 
       {summary.budget && budgetStatus && (
         <div className="event-budget-line">

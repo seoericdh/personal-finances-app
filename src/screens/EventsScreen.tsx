@@ -1,5 +1,10 @@
-import { useState, type FormEvent } from "react";
+import { useState, type ChangeEvent, type FormEvent } from "react";
 import { formatMoney } from "../balances/money";
+import {
+  buildBackupFile,
+  parseBackupFile,
+  type EventData,
+} from "../events/backupFile";
 import { checkEventName } from "../events/eventRules";
 import { summarizeEvent } from "../events/summarizeEvent";
 import type { EventTag, ManualEntry, SpendingEvent } from "../events/types";
@@ -29,7 +34,19 @@ type EventsScreenProps = {
     budgetCents: number | null,
   ) => Promise<EventActionResult>;
   onDeleteEvent: (eventId: string) => Promise<EventActionResult>;
+  onRestoreEvents: (data: EventData) => Promise<EventActionResult>;
 };
+
+function downloadTextFile(fileName: string, text: string) {
+  const url = URL.createObjectURL(
+    new Blob([text], { type: "application/json" }),
+  );
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = fileName;
+  link.click();
+  URL.revokeObjectURL(url);
+}
 
 function ChevronRight() {
   return (
@@ -56,6 +73,8 @@ export function EventsScreen(props: EventsScreenProps) {
   const [isCreating, setIsCreating] = useState(false);
   const [name, setName] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [pendingRestore, setPendingRestore] = useState<EventData | null>(null);
+  const [restoreError, setRestoreError] = useState<string | null>(null);
 
   const openEvent = events.find((event) => event.id === openEventId);
   if (openEvent) {
@@ -108,6 +127,39 @@ export function EventsScreen(props: EventsScreenProps) {
     setIsCreating(false);
   }
 
+  function saveToFile() {
+    downloadTextFile(
+      `events-backup-${props.today}.json`,
+      buildBackupFile({ events, tags, manualEntries }),
+    );
+  }
+
+  async function handleBackupChosen(event: ChangeEvent<HTMLInputElement>) {
+    const input = event.target;
+    const file = input.files?.[0];
+    input.value = "";
+    if (!file) {
+      return;
+    }
+    const parsed = parseBackupFile(await file.text());
+    if (!parsed.ok) {
+      setPendingRestore(null);
+      setRestoreError(parsed.error);
+      return;
+    }
+    setRestoreError(null);
+    setPendingRestore(parsed.data);
+  }
+
+  async function confirmRestore() {
+    if (!pendingRestore) {
+      return;
+    }
+    const failure = await props.onRestoreEvents(pendingRestore);
+    setRestoreError(failure);
+    setPendingRestore(null);
+  }
+
   return (
     <section className="screen sheet">
       <h1>Events</h1>
@@ -157,6 +209,70 @@ export function EventsScreen(props: EventsScreenProps) {
           New event
         </button>
       )}
+
+      <div className="backup-section">
+        <h2>Back up and restore</h2>
+        <p>
+          Events live only in this browser. Save them to a file to keep a copy
+          or move them to another computer. The file holds no transaction
+          details.
+        </p>
+        <div className="event-buttons">
+          <button
+            type="button"
+            className="secondary-button"
+            onClick={saveToFile}
+          >
+            Save events to a file
+          </button>
+          <label className="secondary-button file-button">
+            Restore from a file
+            <input
+              type="file"
+              accept=".json,application/json"
+              onChange={handleBackupChosen}
+            />
+          </label>
+        </div>
+        {pendingRestore && (
+          <div
+            className="confirm-box"
+            role="group"
+            aria-label="Confirm restore"
+            data-testid="restore-confirmation"
+          >
+            <p>
+              Restoring replaces all events, tags and entries in this browser
+              with the{" "}
+              {pendingRestore.events.length === 1
+                ? "1 event"
+                : `${pendingRestore.events.length} events`}{" "}
+              in the file. Imported transactions are not changed.
+            </p>
+            <div className="sheet-connect-row">
+              <button
+                type="button"
+                className="primary-button"
+                onClick={() => void confirmRestore()}
+              >
+                Restore
+              </button>
+              <button
+                type="button"
+                className="secondary-button"
+                onClick={() => setPendingRestore(null)}
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        )}
+        {restoreError && (
+          <p role="alert" className="import-error">
+            {restoreError}
+          </p>
+        )}
+      </div>
 
       {events.length > 0 && (
         <ul className="account-list event-list" aria-label="Events">

@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "events": [
+    {
+      "id": "e-wedding",
+      "name": "Wedding",
+      "budgetCents": null
+    }
+  ],
+  "tags": [
+    {
+      "transactionId": "txn-0001",
+      "eventId": "e-wedding"
+    },
+    {
+      "transactionId": "txn-0002",
+      "eventId": "e-wedding"
+    },
+    {
+      "transactionId": "txn-0003",
+      "eventId": "e-wedding"
+    },
+    {
+      "transactionId": "txn-0004",
+      "eventId": "e-wedding"
+    }
+  ],
+  "manualEntries": []
+}

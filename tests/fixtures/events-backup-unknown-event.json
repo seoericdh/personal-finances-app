@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "events": [
+    {
+      "id": "e-wedding",
+      "name": "Wedding",
+      "budgetCents": 500000
+    }
+  ],
+  "tags": [
+    {
+      "transactionId": "txn-0001",
+      "eventId": "e-missing"
+    }
+  ],
+  "manualEntries": []
+}
