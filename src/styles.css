@@ -295,3 +295,63 @@ main {
   text-underline-offset: 3px;
   cursor: pointer;
 }
+
+.chart {
+  position: relative;
+  height: clamp(240px, 32vh, 520px);
+  margin-top: 16px;
+  touch-action: pan-y;
+}
+
+.chart text {
+  font:
+    500 13px "Archivo Variable",
+    Arial,
+    sans-serif;
+  fill: var(--ink);
+}
+
+.chart-tooltip {
+  display: grid;
+  gap: 2px;
+  padding: 10px 14px;
+  border-radius: 4px;
+  background: var(--ink);
+  color: #ffffff;
+  font-size: 14px;
+  line-height: 1.4;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.chart-tooltip strong {
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.ranges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 22px;
+  padding: 4px 8px;
+  background: var(--wash);
+}
+
+.ranges button {
+  min-height: 44px;
+  padding: 0;
+  font-size: 14px;
+}
+
+.ranges button span {
+  padding: 3px 7px;
+  border-radius: 3px;
+}
+
+.ranges button[aria-pressed="true"] {
+  font-weight: 750;
+}
+
+.ranges button[aria-pressed="true"] span {
+  background: var(--mark);
+}

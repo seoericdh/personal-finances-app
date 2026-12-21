@@ -68,6 +68,10 @@ function directionOf(cents: number): Change["direction"] {
   return cents > 0 ? "up" : "down";
 }
 
+export function changeOf(cents: number): Change {
+  return { cents, direction: directionOf(cents) };
+}
+
 export function summarizeNetWorth(
   balances: Balance[],
   { today, timeZone }: Options,

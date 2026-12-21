@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { listAccounts } from "./balances/accounts";
+import { dailyHistory } from "./netWorth/history";
 import { summarizeNetWorth } from "./netWorth/netWorth";
 import { mergeBalances } from "./balances/mergeBalances";
 import { parseBalanceFile } from "./balances/parseBalanceFile";
@@ -57,6 +58,7 @@ export function App() {
 
   const options = { today: new Date(), timeZone: TIME_ZONE };
   const accounts = listAccounts(balances, options);
+  const history = dailyHistory(balances, options);
   const summary =
     balances.length > 0 ? summarizeNetWorth(balances, options) : null;
 
@@ -90,6 +92,7 @@ export function App() {
           {selectedTab === "overview" && (
             <OverviewScreen
               summary={summary}
+              history={history}
               onImport={() => setSelectedTab("import")}
               onShowAccounts={() => setSelectedTab("accounts")}
             />

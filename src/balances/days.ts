@@ -62,3 +62,22 @@ export function endOfPreviousMonth(day: string): string {
   const lastDay = new Date(Date.UTC(year as number, (month as number) - 1, 0));
   return lastDay.toISOString().slice(0, 10);
 }
+
+export function addDays(day: string, count: number): string {
+  const moved = new Date(
+    Date.parse(`${day}T00:00:00Z`) + count * MILLISECONDS_PER_DAY,
+  );
+  return moved.toISOString().slice(0, 10);
+}
+
+export function monthsBefore(day: string, months: number): string {
+  const [year, month, dayOfMonth] = day.split("-").map(Number);
+  const target = new Date(
+    Date.UTC(year as number, (month as number) - 1 - months, 1),
+  );
+  const lastDayOfTargetMonth = new Date(
+    Date.UTC(target.getUTCFullYear(), target.getUTCMonth() + 1, 0),
+  ).getUTCDate();
+  target.setUTCDate(Math.min(dayOfMonth as number, lastDayOfTargetMonth));
+  return target.toISOString().slice(0, 10);
+}

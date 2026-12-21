@@ -28,10 +28,10 @@ Every group starts with tests that fail for the expected reason. It ends with Pl
 
 ## 4. Net worth chart
 
-- [ ] 4.1 Write failing tests for the daily chart, ranges, change over the selected range and hover
-- [ ] 4.2 Build the daily history calculation and the chart
-- [ ] 4.3 Build the range buttons, the matching change and the hover details
-- [ ] 4.4 Verify the scenarios in Playwright, including a corrected past balance, and review screenshots of each range and a hovered day
+- [x] 4.1 Write failing tests for the daily chart, ranges, change over the selected range and hover
+- [x] 4.2 Build the daily history calculation and the chart
+- [x] 4.3 Build the range buttons, the matching change and the hover details
+- [x] 4.4 Verify the scenarios in Playwright, including a corrected past balance, and review screenshots of each range and a hovered day
 
 ## 5. Account charts
 
