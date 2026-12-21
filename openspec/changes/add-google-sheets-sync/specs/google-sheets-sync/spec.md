@@ -58,6 +58,13 @@ The system SHALL authenticate directly from the browser with Google OAuth reques
 - **THEN** the app prompts for Google sign-in again
 - **AND** previously saved balances remain intact before and during sign-in
 
+#### Scenario: Google rejects the token
+- **GIVEN** the user signed in earlier in this session and previously imported data exists
+- **WHEN** the user clicks Sync and Google answers that the token is no longer valid (401)
+- **THEN** the app forgets the token and an error asks the user to click Sync and sign in again
+- **AND** previously imported data is unchanged
+- **AND** the next click on Sync prompts for Google sign-in
+
 #### Scenario: Missing Google Client ID setup
 - **GIVEN** no Google Client ID is configured in the local environment
 - **WHEN** the user opens the Import tab
@@ -65,7 +72,7 @@ The system SHALL authenticate directly from the browser with Google OAuth reques
 - **AND** manual CSV import still works normally
 
 ### Requirement: Sync balances from the Balance History tab
-The system SHALL read the `Balance History` tab from the connected Google Sheet as formatted values, validate and merge the rows using the same rules as CSV import, and report how many balances were added, updated, and unchanged.
+The system SHALL read the `Balance History` tab from the connected Google Sheet as formatted values, validate and merge the rows using the same rules as CSV import (including the rule in `balance-import` that a changed amount, account name, institution, type or Class counts as updated), and report how many balances were added, updated, and unchanged.
 
 #### Scenario: Successful first sync
 - **GIVEN** a connected Google Sheet whose `Balance History` tab contains 3 valid accounts (including extra and unnamed columns)
@@ -83,6 +90,13 @@ The system SHALL read the `Balance History` tab from the connected Google Sheet 
 - **GIVEN** an account was previously synced with a blank `Class` or an earlier balance amount
 - **WHEN** the owner updates that row in Google Sheets and clicks Sync
 - **THEN** the app updates the stored record, reports `1 updated`, and reflects the change in Accounts and Overview
+
+#### Scenario: Sync with no Google Sheet connected
+- **GIVEN** no Google Sheet is connected
+- **WHEN** the user opens the Import tab
+- **THEN** the Sync control is disabled
+- **AND** a message says to connect a Google Sheet first
+- **AND** no sign-in is requested
 
 #### Scenario: Sync in progress prevents duplicate requests
 - **GIVEN** a sync request is currently running
@@ -114,8 +128,20 @@ The system SHALL show a plain-language error and keep all previously saved balan
 
 #### Scenario: No access to the spreadsheet or spreadsheet not found
 - **GIVEN** previously imported data exists
-- **WHEN** Google returns a permission error (403) or not-found error (404)
+- **WHEN** Google returns a permission error (403) other than the Sheets API being disabled, or a not-found error (404)
 - **THEN** an error tells the user to check the spreadsheet URL and confirm they signed into the Google account that owns or can view the sheet
+- **AND** previously imported data is unchanged
+
+#### Scenario: Google Sheets API is not enabled
+- **GIVEN** previously imported data exists
+- **WHEN** Google returns a permission error saying the Google Sheets API is not enabled for the project
+- **THEN** an error tells the user to enable the Google Sheets API in their Google Cloud project
+- **AND** previously imported data is unchanged
+
+#### Scenario: Sign-in window is blocked
+- **GIVEN** previously imported data exists
+- **WHEN** the user clicks Sync and the browser blocks the Google sign-in window
+- **THEN** an error says the sign-in window was blocked and to allow pop-ups for this site and try again
 - **AND** previously imported data is unchanged
 
 #### Scenario: Balance History tab is missing

@@ -72,13 +72,20 @@ The system SHALL store each balance record only once, however many times it is i
 - **AND** the result shows 1 added, 0 updated and 1 unchanged
 
 ### Requirement: Update corrected balances
-The system SHALL replace a stored balance when an imported record for the same account, date and time has a different amount, and SHALL update every past figure that depends on it.
+The system SHALL replace a stored balance when an imported record for the same account, date and time has a different amount, account name, institution, type or Class, count it as updated, and SHALL update every past figure that depends on it.
 
 #### Scenario: Past balance is corrected
 - **GIVEN** the only account is checking, imported with $1,000 on March 10 at 9:00 and $1,200 on March 12 at 9:00
 - **WHEN** the user imports a file where the March 10 balance at 9:00 is $900
 - **THEN** the net worth chart and the account's chart show $900 for March 10 and March 11
 - **AND** March 12 still shows $1,200
+
+#### Scenario: A blank Class is fixed
+- **GIVEN** an account with a blank Class and a balance of $800 was imported
+- **WHEN** the user imports a file with the same account, date, time and amount, but with the Class set to Asset
+- **THEN** the result shows 0 added, 1 updated and 0 unchanged
+- **AND** the account is no longer flagged as needing attention
+- **AND** the account counts toward net worth
 
 ### Requirement: Reject unusable files
 The system SHALL reject a file that is missing a required column or has a row with an invalid date or balance, say what is wrong, and keep existing data unchanged.

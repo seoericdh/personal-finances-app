@@ -53,6 +53,7 @@ Use Google's official browser-side **Google Identity Services (GIS) Token Client
 
 - The access token stays in memory only (React/module state) and is never written to `localStorage` or IndexedDB.
 - Calling `requestAccessToken` is always triggered by a user click so browser popup blockers allow it.
+- The permission is wider than the one Tiller sheet: `spreadsheets.readonly` lets the token read every spreadsheet in the owner's Google account. The token lives only in memory and expires after about an hour, which limits the exposure. A narrower permission (`drive.file`) exists but needs Google's file picker, which this version does not use.
 - *Alternative:* A local Node/Vite backend with a Service Account JSON key file gives zero-click sync, but introduces a long-lived private key file on disk and a server layer. Browser-only OAuth trades 1 click per session for much lower credential risk and easier future reuse on mobile/web.
 
 ### Load the GIS script on demand (lazy-loaded)
@@ -65,6 +66,8 @@ Rather than adding `<script src="https://accounts.google.com/gsi/client">` to `i
 ### Read `Balance History` via Sheets API v4 with `FORMATTED_VALUE`
 
 Call `GET https://sheets.googleapis.com/v4/spreadsheets/{spreadsheetId}/values/'Balance History'?valueRenderOption=FORMATTED_VALUE` with `Authorization: Bearer {accessToken}`.
+
+- The tab name has a space, so the range is wrapped in single quotes and URL-encoded in the request: `values/%27Balance%20History%27`. A unit test covers the exact request address.
 
 - `FORMATTED_VALUE` returns the exact display strings Tiller writes (`3/18/26`, `5:00 PM`, `$5,000.00`), matching CSV downloads cell-for-cell.
 - Handle short rows (Sheets API omits trailing empty cells in a row) by padding missing trailing cells to `""` when mapping headers to objects.
@@ -92,7 +95,7 @@ Keep the two settings, `{ spreadsheetId: string; lastSyncedAt: string | null }`,
 Read the OAuth Client ID from `import.meta.env.VITE_GOOGLE_CLIENT_ID`.
 
 - Commit a `.env.example` file showing `VITE_GOOGLE_CLIENT_ID=your-client-id.apps.googleusercontent.com`.
-- `.gitignore` already ignores `.env` and `.env.*`, so `.env.local` stays strictly on the owner's Mac.
+- `.gitignore` already ignores `.env` and `.env.*`, so `.env.local` stays strictly on the owner's Mac. The same `.env.*` rule would also ignore `.env.example`, so add the exception `!.env.example` to `.gitignore`.
 - If `VITE_GOOGLE_CLIENT_ID` is empty, the Import screen shows clear setup instructions for Google Sheets sync while keeping CSV import fully usable.
 
 ### Testable architecture without real Google traffic
@@ -102,10 +105,18 @@ Separate pure functions from browser/network adapters:
 - **Pure functions (`src/sync/`):**
   - `extractSpreadsheetId(input: string): string | null` — parses full Google Sheets URLs or bare IDs.
   - `sheetValuesToRecords(values: string[][])` — maps Google Sheets `values` arrays into `{ columns, rows }` for `parseBalanceRows`.
-  - `classifySyncError(status: number, body?: unknown)` — maps HTTP 401/403/404/400 (missing tab) and network errors into plain-language messages.
+  - `classifySyncError(status: number, body?: unknown)` — maps HTTP 401/403/404/400 (missing tab) and network errors into plain-language messages. A 403 whose body says the Sheets API is disabled (`SERVICE_DISABLED`) gets its own message, because the usual "check the spreadsheet URL and account" advice would be wrong for it.
 - **Browser adapters (`src/sync/`):**
-  - `googleAuth.ts` — wraps GIS token requests and tracks the in-memory token + expiry timestamp. Supports an optional test override hook (`window.__testGoogleAuth` or Vite/Playwright route stubbing of the GIS script URL) so Playwright can simulate sign-in approval, cancellation, and token expiry cleanly without real Google credentials.
+  - `googleAuth.ts` — wraps GIS token requests and tracks the in-memory token + expiry timestamp. Playwright simulates sign-in approval, cancellation, a blocked pop-up and token expiry by intercepting the GIS script address (`https://accounts.google.com/gsi/client`) with `page.route()` and serving a fake `google.accounts.oauth2.initTokenClient`. The app contains no test-only hook or global, so no test code ships in production.
   - `googleSheets.ts` — calls `fetch` against `https://sheets.googleapis.com/v4/spreadsheets/...`, which Playwright intercepts cleanly with `page.route()` using made-up fixture data.
+
+### Test configuration for the Client ID
+
+The dev server reads `.env.local`, so tests must not depend on whether the owner has one.
+
+- The default Playwright server starts with `VITE_GOOGLE_CLIENT_ID` set to a fake value (`test-client-id.apps.googleusercontent.com`). Values set in the process environment take priority over `.env.local`, so the owner's real ID is never used by tests.
+- A second Playwright project runs a second dev server on port `5174` with the Client ID empty. It runs only the "Missing Google Client ID setup" scenario. The `strictPort` setting in `vite.config.ts` stays on for the default port.
+- *Alternative:* a unit test of the missing-ID state. It is lighter, but it does not prove the screen renders.
 
 ### One-time Google Cloud Console setup (for the owner)
 
