@@ -10,7 +10,7 @@ This repository and its website are public. All figures in the tests, fixtures a
 
 - **Overview:** net worth (assets minus what you owe), the change since the end of last month, and a daily chart with 1 month, 3 months, 12 months and All time ranges. Hover or use the arrow keys to see a day's net worth, assets and liabilities.
 - **Accounts:** every account with its latest balance and the date of that balance. Select one to see its own chart. Credit cards read "owed", "credit" or "No balance". Accounts that are neither an asset nor a liability, and balances more than 7 days old, are flagged.
-- **Import:** loads a Tiller export and reports how many balances were added, updated or already there.
+- **Import:** syncs balances and transactions from your Tiller Google Sheet, or loads CSV exports, and reports how many were added, updated or already there.
 - **Events:** keeps a running tally of spending for something specific, such as a wedding. Tag imported transactions to an event, log spending by hand, and set an optional budget. Refunds reduce the total. Events are separate from net worth.
 - Amounts are shown in whole dollars.
 
@@ -83,8 +83,8 @@ Events, tags and hand-logged entries are stored only in this browser. Use **Save
 The app was planned with [OpenSpec](https://github.com/Fission-AI/OpenSpec): agree on what to build, write the tests from that, then build.
 
 - [Business context](docs/context.md): the problem, the user and the decisions so far
-- Current specs (`openspec/specs/`): [net worth](openspec/specs/net-worth/spec.md), [account balances](openspec/specs/account-balances/spec.md), [balance import](openspec/specs/balance-import/spec.md), and [Google Sheets sync](openspec/specs/google-sheets-sync/spec.md)
-- Archived changes (`openspec/changes/archive/`): [net worth tracking](openspec/changes/archive/2026-12-21-add-net-worth-tracking/proposal.md) and [Google Sheets sync](openspec/changes/archive/2026-12-21-add-google-sheets-sync/proposal.md)
+- Current specs (`openspec/specs/`): [net worth](openspec/specs/net-worth/spec.md), [account balances](openspec/specs/account-balances/spec.md), [balance import](openspec/specs/balance-import/spec.md), [Google Sheets sync](openspec/specs/google-sheets-sync/spec.md), [transaction import](openspec/specs/transaction-import/spec.md), and [spending events](openspec/specs/spending-events/spec.md)
+- Archived changes (`openspec/changes/archive/`): [net worth tracking](openspec/changes/archive/2026-12-21-add-net-worth-tracking/proposal.md), [Google Sheets sync](openspec/changes/archive/2026-12-21-add-google-sheets-sync/proposal.md) and [spending events](openspec/changes/archive/2026-12-21-add-spending-events/proposal.md)
 
 ## Code checks
 
@@ -93,8 +93,8 @@ The app was planned with [OpenSpec](https://github.com/Fission-AI/OpenSpec): agr
 - `npm test`: runs the Vitest unit tests
 - `npm run test:e2e`: runs the Playwright browser tests
 - `npm run typecheck`: checks the TypeScript types
-- A Claude Code hook (`.claude/hooks/check-file.sh`) runs both on every file Claude edits, and sends any errors back to Claude to fix
-- A second hook (`.claude/hooks/run-tests.sh`) runs the unit tests and the browser tests when Claude tries to finish, and blocks it if any test fails
+- A Claude Code hook (`.claude/hooks/check-file.sh`) formats and lints the code files Claude edits, and sends any lint errors back to Claude to fix
+- A second hook (`.claude/hooks/on-stop.sh`) runs when Claude tries to finish. It runs the unit tests and the browser tests, and blocks Claude if any test fails. Then it sends any pending review request to Antigravity, a second coding agent. See the [review mailbox](mailbox/PROTOCOL.md). Stop `npm run dev` first, because the browser tests need port 5173.
 - A git pre-commit hook (`.githooks/pre-commit`) scans staged changes with [gitleaks](https://github.com/gitleaks/gitleaks) and blocks the commit if it finds a secret. Install it once with `brew install gitleaks`.
 - `npm run scan-secrets`: scans the whole git history for secrets
 
