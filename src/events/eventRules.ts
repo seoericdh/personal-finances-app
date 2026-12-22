@@ -50,7 +50,7 @@ export type EntryCheck =
   | { ok: true; date: string; description: string; amountCents: number }
   | { ok: false; error: string };
 
-function isRealDate(text: string): boolean {
+export function isRealDate(text: string): boolean {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) {
     return false;
   }

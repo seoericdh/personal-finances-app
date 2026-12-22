@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { checkManualEntry, type EntryKind } from "../events/eventRules";
 import type { ManualEntry } from "../events/types";
+import { useOneAtATime } from "./useOneAtATime";
 
 type EntryFormProps = {
   eventId: string;
@@ -31,6 +32,7 @@ export function EntryForm({
     entry && entry.amountCents > 0 ? "refund" : "spending",
   );
   const [error, setError] = useState<string | null>(null);
+  const oneAtATime = useOneAtATime();
 
   async function handleSubmit(submitEvent: FormEvent<HTMLFormElement>) {
     submitEvent.preventDefault();
@@ -44,16 +46,18 @@ export function EntryForm({
       setError(checked.error);
       return;
     }
-    const failure = await onSave({
-      id: entry?.id ?? crypto.randomUUID(),
-      eventId,
-      date: checked.date,
-      description: checked.description,
-      amountCents: checked.amountCents,
+    await oneAtATime(async () => {
+      const failure = await onSave({
+        id: entry?.id ?? crypto.randomUUID(),
+        eventId,
+        date: checked.date,
+        description: checked.description,
+        amountCents: checked.amountCents,
+      });
+      if (failure) {
+        setError(failure);
+      }
     });
-    if (failure) {
-      setError(failure);
-    }
   }
 
   return (

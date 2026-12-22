@@ -1,4 +1,4 @@
-import Papa from "papaparse";
+import { readCsv } from "./readCsv";
 import { readDate } from "./readDate";
 import { parseAmount } from "./money";
 import type { Balance, BalanceMoment } from "./types";
@@ -136,11 +136,6 @@ export function parseBalanceRows(
 }
 
 export function parseBalanceFile(text: string): ParseResult {
-  const parsed = Papa.parse<Record<string, string>>(text, {
-    header: true,
-    skipEmptyLines: false,
-    transformHeader: (header) => header.replace(/^\uFEFF/, "").trim(),
-  });
-
-  return parseBalanceRows(parsed.meta.fields ?? [], parsed.data);
+  const csv = readCsv(text);
+  return csv.ok ? parseBalanceRows(csv.columns, csv.rows) : csv;
 }

@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "events": [
+    { "id": "e-1", "name": "Wedding", "budgetCents": null },
+    { "id": "e-2", "name": "wedding", "budgetCents": null }
+  ],
+  "tags": [],
+  "manualEntries": []
+}

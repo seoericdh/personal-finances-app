@@ -1,3 +1,4 @@
+import { checkEventName, isRealDate } from "./eventRules";
 import type { EventTag, ManualEntry, SpendingEvent } from "./types";
 
 export type EventData = {
@@ -11,7 +12,6 @@ export type BackupParseResult =
 
 const BACKUP_VERSION = 1;
 const NOT_A_BACKUP = "The file is not a saved events file.";
-const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 type Row = Record<string, unknown>;
 
@@ -32,14 +32,18 @@ function isRow(value: unknown): value is Row {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-function isText(value: unknown): value is string {
-  return typeof value === "string" && value.length > 0;
+function isFilledText(value: unknown): value is string {
+  return typeof value === "string" && value.trim().length > 0;
+}
+
+function isEntryAmount(value: unknown): value is number {
+  return Number.isSafeInteger(value) && value !== 0;
 }
 
 function isWholeDollarBudget(value: unknown): value is number {
   return (
     typeof value === "number" &&
-    Number.isInteger(value) &&
+    Number.isSafeInteger(value) &&
     value > 0 &&
     value % 100 === 0
   );
@@ -62,10 +66,15 @@ function readEvents(rows: Row[]): SpendingEvent[] | null {
     const { id, name, budgetCents } = row;
     const budgetIsValid =
       budgetCents === null || isWholeDollarBudget(budgetCents);
-    if (!isText(id) || !isText(name) || !budgetIsValid) {
+    const checked = isFilledText(name) ? checkEventName(name, events) : null;
+    if (!isFilledText(id) || !checked?.ok || !budgetIsValid) {
       return null;
     }
-    events.push({ id, name, budgetCents: budgetCents as number | null });
+    events.push({
+      id,
+      name: checked.name,
+      budgetCents: budgetCents as number | null,
+    });
   }
   return hasNoRepeats(events.map((event) => event.id)) ? events : null;
 }
@@ -73,7 +82,11 @@ function readEvents(rows: Row[]): SpendingEvent[] | null {
 function readTags(rows: Row[], eventIds: Set<string>): EventTag[] | null {
   const tags: EventTag[] = [];
   for (const { transactionId, eventId } of rows) {
-    if (!isText(transactionId) || !isText(eventId) || !eventIds.has(eventId)) {
+    if (
+      !isFilledText(transactionId) ||
+      !isFilledText(eventId) ||
+      !eventIds.has(eventId)
+    ) {
       return null;
     }
     tags.push({ transactionId, eventId });
@@ -85,18 +98,23 @@ function readEntries(rows: Row[], eventIds: Set<string>): ManualEntry[] | null {
   const entries: ManualEntry[] = [];
   for (const { id, eventId, date, description, amountCents } of rows) {
     const isValid =
-      isText(id) &&
-      isText(eventId) &&
+      isFilledText(id) &&
+      isFilledText(eventId) &&
       eventIds.has(eventId) &&
       typeof date === "string" &&
-      ISO_DATE.test(date) &&
-      typeof description === "string" &&
-      typeof amountCents === "number" &&
-      Number.isInteger(amountCents);
+      isRealDate(date) &&
+      isFilledText(description) &&
+      isEntryAmount(amountCents);
     if (!isValid) {
       return null;
     }
-    entries.push({ id, eventId, date, description, amountCents });
+    entries.push({
+      id,
+      eventId,
+      date,
+      description: description.trim(),
+      amountCents,
+    });
   }
   return hasNoRepeats(entries.map((entry) => entry.id)) ? entries : null;
 }

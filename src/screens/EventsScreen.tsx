@@ -10,6 +10,7 @@ import { summarizeEvent } from "../events/summarizeEvent";
 import type { EventTag, ManualEntry, SpendingEvent } from "../events/types";
 import type { Transaction } from "../transactions/types";
 import { EventPage } from "./EventPage";
+import { useOneAtATime } from "./useOneAtATime";
 
 export type EventActionResult = string | null;
 
@@ -73,6 +74,7 @@ export function EventsScreen(props: EventsScreenProps) {
   const [isCreating, setIsCreating] = useState(false);
   const [name, setName] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const oneAtATime = useOneAtATime();
   const [pendingRestore, setPendingRestore] = useState<EventData | null>(null);
   const [restoreError, setRestoreError] = useState<string | null>(null);
 
@@ -119,12 +121,14 @@ export function EventsScreen(props: EventsScreenProps) {
       setError(checked.error);
       return;
     }
-    const failure = await props.onCreateEvent(checked.name);
-    if (failure) {
-      setError(failure);
-      return;
-    }
-    setIsCreating(false);
+    await oneAtATime(async () => {
+      const failure = await props.onCreateEvent(checked.name);
+      if (failure) {
+        setError(failure);
+        return;
+      }
+      setIsCreating(false);
+    });
   }
 
   function saveToFile() {

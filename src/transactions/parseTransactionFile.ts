@@ -1,4 +1,4 @@
-import Papa from "papaparse";
+import { readCsv } from "../balances/readCsv";
 import { parseAmount } from "../balances/money";
 import { readDate } from "../balances/readDate";
 import type { Transaction } from "./types";
@@ -96,10 +96,6 @@ export function parseTransactionRows(
 }
 
 export function parseTransactionFile(text: string): TransactionParseResult {
-  const parsed = Papa.parse<Record<string, string>>(text, {
-    header: true,
-    skipEmptyLines: false,
-    transformHeader: (header) => header.replace(/^\uFEFF/, "").trim(),
-  });
-  return parseTransactionRows(parsed.meta.fields ?? [], parsed.data);
+  const csv = readCsv(text);
+  return csv.ok ? parseTransactionRows(csv.columns, csv.rows) : csv;
 }

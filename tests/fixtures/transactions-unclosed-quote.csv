@@ -1,0 +1,4 @@
+Date,Description,Category,Amount,Account,Transaction ID,Full Description
+3/1/2026,Sample Venue,,-$500.00,Test Checking,txn-0001,"SAMPLE VENUE
+3/3/2026,Sample Florist,,-$120.25,Test Card,txn-0002,SAMPLE FLORIST
+3/5/2026,Sample Grocery,,-$64.10,Test Card,txn-0003,SAMPLE GROCERY

@@ -1,3 +1,4 @@
+import { changedRecords, withRecord } from "./storage/changedRecords";
 import { useEffect, useRef, useState } from "react";
 import { listAccounts } from "./balances/accounts";
 import { mergeBalances } from "./balances/mergeBalances";
@@ -105,15 +106,16 @@ export function App() {
     incoming: Balance[],
   ): Promise<ImportOutcome> {
     const merged = mergeBalances(balances ?? [], incoming);
+    const changes = changedRecords(balances ?? [], merged.balances);
     try {
-      await saveBalances(merged.balances);
+      await saveBalances(changes);
     } catch {
       return {
         ok: false,
         error: "The balances could not be saved in this browser.",
       };
     }
-    setBalances(merged.balances);
+    setBalances((current) => mergeBalances(current ?? [], changes).balances);
     return { ok: true, counts: merged.counts };
   }
 
@@ -129,15 +131,18 @@ export function App() {
     incoming: Transaction[],
   ): Promise<ImportOutcome> {
     const merged = mergeTransactions(transactions ?? [], incoming);
+    const changes = changedRecords(transactions ?? [], merged.transactions);
     try {
-      await saveTransactions(merged.transactions);
+      await saveTransactions(changes);
     } catch {
       return {
         ok: false,
         error: "The transactions could not be saved in this browser.",
       };
     }
-    setTransactions(merged.transactions);
+    setTransactions(
+      (current) => mergeTransactions(current ?? [], changes).transactions,
+    );
     return { ok: true, counts: merged.counts };
   }
 
@@ -166,31 +171,23 @@ export function App() {
     return persistMergedTransactions(fetched.transactions);
   }
 
-  async function persistEvents(next: SpendingEvent[]): Promise<string | null> {
+  async function persistEvent(changed: SpendingEvent): Promise<string | null> {
     try {
-      await saveEvents(next);
+      await saveEvents([changed]);
     } catch {
       return "The event could not be saved in this browser.";
     }
-    setEvents(next);
+    setEvents((current) => withRecord(current ?? [], changed));
     return null;
   }
 
   function createEvent(name: string) {
-    const created: SpendingEvent = {
-      id: crypto.randomUUID(),
-      name,
-      budgetCents: null,
-    };
-    return persistEvents([...(events ?? []), created]);
+    return persistEvent({ id: crypto.randomUUID(), name, budgetCents: null });
   }
 
-  function changeEvent(eventId: string, change: Partial<SpendingEvent>) {
-    return persistEvents(
-      (events ?? []).map((event) =>
-        event.id === eventId ? { ...event, ...change } : event,
-      ),
-    );
+  async function changeEvent(eventId: string, change: Partial<SpendingEvent>) {
+    const existing = events?.find((event) => event.id === eventId);
+    return existing ? persistEvent({ ...existing, ...change }) : null;
   }
 
   async function restoreEvents(data: EventData): Promise<string | null> {
@@ -211,10 +208,12 @@ export function App() {
     } catch {
       return "The event could not be deleted in this browser.";
     }
-    setEvents((events ?? []).filter((event) => event.id !== eventId));
-    setEventTags(eventTags.filter((tag) => tag.eventId !== eventId));
-    setManualEntries(
-      manualEntries.filter((entry) => entry.eventId !== eventId),
+    setEvents((current) =>
+      (current ?? []).filter((event) => event.id !== eventId),
+    );
+    setEventTags((current) => current.filter((tag) => tag.eventId !== eventId));
+    setManualEntries((current) =>
+      current.filter((entry) => entry.eventId !== eventId),
     );
     return null;
   }
@@ -232,8 +231,8 @@ export function App() {
     } catch {
       return "The transactions could not be added in this browser.";
     }
-    setEventTags([
-      ...eventTags.filter((tag) => !transactionIds.includes(tag.transactionId)),
+    setEventTags((current) => [
+      ...current.filter((tag) => !transactionIds.includes(tag.transactionId)),
       ...added,
     ]);
     return null;
@@ -247,8 +246,8 @@ export function App() {
     } catch {
       return "The transaction could not be removed in this browser.";
     }
-    setEventTags(
-      eventTags.filter((tag) => tag.transactionId !== transactionId),
+    setEventTags((current) =>
+      current.filter((tag) => tag.transactionId !== transactionId),
     );
     return null;
   }
@@ -259,10 +258,7 @@ export function App() {
     } catch {
       return "The entry could not be saved in this browser.";
     }
-    setManualEntries([
-      ...manualEntries.filter((existing) => existing.id !== entry.id),
-      entry,
-    ]);
+    setManualEntries((current) => withRecord(current, entry));
     return null;
   }
 
@@ -272,7 +268,9 @@ export function App() {
     } catch {
       return "The entry could not be deleted in this browser.";
     }
-    setManualEntries(manualEntries.filter((entry) => entry.id !== entryId));
+    setManualEntries((current) =>
+      current.filter((entry) => entry.id !== entryId),
+    );
     return null;
   }
 
