@@ -13,3 +13,8 @@ node_modules/
 dist/
 test-results/
 playwright-report/
+mailbox/to-agy/
+mailbox/to-claude/
+mailbox/reviews/
+mailbox/archive/
+mailbox/.state/

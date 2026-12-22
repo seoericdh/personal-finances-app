@@ -21,3 +21,8 @@ Also follow the shared context in `../AGENTS.md`, if it exists.
 - If a requirement is unclear, ask. Don't guess.
 - Keep net worth calculations separate from the screens, so a later mobile app can reuse them.
 - This repository and its website are public. Never commit real financial data, bank exports, keys, or personal details. Use made-up data.
+
+## Code review mailbox
+
+- When asked to request a code review from the other agent, follow `mailbox/PROTOCOL.md`.
+- Claude drops requests in `mailbox/to-agy/`; Antigravity drops requests in `mailbox/to-claude/`. Each Stop hook triggers the other agent automatically (capped at 2 rounds per turn).

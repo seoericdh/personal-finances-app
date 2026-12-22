@@ -1,0 +1,11 @@
+{
+  "mailbox-claude-review": {
+    "Stop": [
+      {
+        "type": "command",
+        "command": "./hooks/review-mailbox.sh",
+        "timeout": 420
+      }
+    ]
+  }
+}
