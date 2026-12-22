@@ -32,3 +32,10 @@ test.each([
 ])("shows %i cents as whole dollars, %s", (cents, text) => {
   expect(formatMoney(cents)).toBe(text);
 });
+
+test.each(["(-$50.00)", "(-75)"])(
+  "rejects %j, which is marked negative twice",
+  (text) => {
+    expect(parseAmount(text)).toBeNull();
+  },
+);

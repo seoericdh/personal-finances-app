@@ -1,0 +1,4 @@
+Date,Time,Account,Institution,Account ID,Balance,Type,Class
+1/15/26,5:00 PM,Old Account,Sample Bank,acct-old,"$40,000.00",checking,
+3/1/26,5:00 PM,Test Checking,Sample Bank,acct-checking,"$10,000.00",checking,Asset
+3/20/26,3:00 PM,Test Checking,Sample Bank,acct-checking,"$10,500.00",checking,Asset

@@ -14,7 +14,7 @@ type Options = {
 type DatedBalance = {
   balance: Balance;
   day: string;
-  minuteOfDay: number;
+  instant: number;
 };
 
 export function accountHistory(
@@ -26,14 +26,13 @@ export function accountHistory(
   const dated: DatedBalance[] = balances
     .filter((balance) => balance.accountId === accountId)
     .map((balance) => {
-      const { day, minuteOfDay } = localMoment(balance.moment, timeZone);
-      return { balance, day, minuteOfDay };
+      const { day, instant } = localMoment(balance.moment, timeZone);
+      return { balance, day, instant };
     })
     .filter(({ day }) => day <= lastDay)
     .sort(
       (first, second) =>
-        first.day.localeCompare(second.day) ||
-        first.minuteOfDay - second.minuteOfDay,
+        first.day.localeCompare(second.day) || first.instant - second.instant,
     );
   const first = dated[0];
   if (!first) {

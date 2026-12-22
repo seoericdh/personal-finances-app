@@ -28,7 +28,7 @@ function isLater(first: LocalMoment, second: LocalMoment) {
   if (first.day !== second.day) {
     return first.day > second.day;
   }
-  return first.minuteOfDay > second.minuteOfDay;
+  return first.instant > second.instant;
 }
 
 const CREDIT_CARD_TYPES = new Set(["credit card", "credit"]);

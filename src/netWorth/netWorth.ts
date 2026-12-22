@@ -91,7 +91,7 @@ export function summarizeNetWorth(
     outOfDateCount,
     previousMonthEnd,
     change:
-      previous.accountCount === 0
+      previous.accountCount === previous.leftOutCount
         ? null
         : { cents, direction: directionOf(cents) },
   };

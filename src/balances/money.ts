@@ -14,10 +14,13 @@ export function parseAmount(text: string): number | null {
   }
 
   const [, minus, wholeDollars = "", fraction = ""] = match;
+  if (inBrackets && minus) {
+    return null;
+  }
   const cents =
     Number(wholeDollars.replaceAll(",", "")) * 100 +
     Number(fraction.padEnd(2, "0"));
-  const isNegative = inBrackets !== (minus === "-");
+  const isNegative = inBrackets || minus === "-";
   return isNegative && cents !== 0 ? -cents : cents;
 }
 

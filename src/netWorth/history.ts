@@ -17,7 +17,7 @@ type Options = {
 type DatedBalance = {
   balance: Balance;
   day: string;
-  minuteOfDay: number;
+  instant: number;
 };
 
 type Totals = {
@@ -33,6 +33,12 @@ function contribution(balance: Balance): Totals {
   };
 }
 
+function firstDayThatCounts(dated: DatedBalance[]): string | undefined {
+  return dated.find(
+    ({ balance }) => classifyBalance(balance) !== "unclassified",
+  )?.day;
+}
+
 function datedBalancesUpTo(
   balances: Balance[],
   lastDay: string,
@@ -40,14 +46,13 @@ function datedBalancesUpTo(
 ): DatedBalance[] {
   return balances
     .map((balance) => {
-      const { day, minuteOfDay } = localMoment(balance.moment, timeZone);
-      return { balance, day, minuteOfDay };
+      const { day, instant } = localMoment(balance.moment, timeZone);
+      return { balance, day, instant };
     })
     .filter(({ day }) => day <= lastDay)
     .sort(
       (first, second) =>
-        first.day.localeCompare(second.day) ||
-        first.minuteOfDay - second.minuteOfDay,
+        first.day.localeCompare(second.day) || first.instant - second.instant,
     );
 }
 
@@ -58,7 +63,8 @@ export function dailyHistory(
   const lastDay = localDay(today, timeZone);
   const dated = datedBalancesUpTo(balances, lastDay, timeZone);
   const first = dated[0];
-  if (!first) {
+  const startDay = firstDayThatCounts(dated);
+  if (!first || !startDay) {
     return [];
   }
 
@@ -91,5 +97,5 @@ export function dailyHistory(
     });
   }
 
-  return history;
+  return history.filter(({ day }) => day >= startDay);
 }

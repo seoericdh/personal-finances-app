@@ -2,7 +2,7 @@ import type { BalanceMoment } from "./types";
 
 export type LocalMoment = {
   day: string;
-  minuteOfDay: number;
+  instant: number;
 };
 
 const MILLISECONDS_PER_DAY = 86_400_000;
@@ -16,9 +16,6 @@ function formatterFor(timeZone: string) {
       year: "numeric",
       month: "2-digit",
       day: "2-digit",
-      hour: "2-digit",
-      minute: "2-digit",
-      hourCycle: "h23",
     });
     formatters.set(timeZone, formatter);
   }
@@ -33,7 +30,7 @@ export function localMomentOf(date: Date, timeZone: string): LocalMoment {
   );
   return {
     day: `${parts.year}-${parts.month}-${parts.day}`,
-    minuteOfDay: Number(parts.hour) * 60 + Number(parts.minute),
+    instant: date.getTime(),
   };
 }
 
@@ -46,7 +43,7 @@ export function localMoment(
   timeZone: string,
 ): LocalMoment {
   if (moment.kind === "date") {
-    return { day: moment.date, minuteOfDay: 0 };
+    return { day: moment.date, instant: 0 };
   }
   return localMomentOf(new Date(moment.utc), timeZone);
 }
