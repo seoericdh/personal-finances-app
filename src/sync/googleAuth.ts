@@ -7,6 +7,7 @@ const EXPIRY_BUFFER_MS = 60_000;
 export type TokenResponse = {
   access_token?: string;
   expires_in?: number;
+  scope?: string;
   error?: string;
 };
 
@@ -90,6 +91,16 @@ function authErrorMessage(code: string | undefined): string {
   return "Google sign-in could not be completed. Please try again.";
 }
 
+const MISSING_PERMISSION =
+  "Google did not give permission to read your spreadsheets. Click Sync again and tick the box that allows it.";
+
+function lacksSheetsPermission(grantedScopes: string | undefined) {
+  return (
+    grantedScopes !== undefined &&
+    !grantedScopes.split(" ").includes(READONLY_SHEETS_SCOPE)
+  );
+}
+
 type AuthClientOptions = {
   clientId: string;
   loadOAuth2?: TokenClientFactory;
@@ -103,9 +114,12 @@ export function createGoogleAuthClient({
 }: AuthClientOptions): GoogleAuthClient {
   let cachedToken: { value: string; expiresAtMs: number } | null = null;
 
+  let shouldAskWhichAccount = false;
+
   return {
     clearToken() {
       cachedToken = null;
+      shouldAskWhichAccount = true;
     },
 
     async getAccessToken(): Promise<AccessTokenResult> {
@@ -133,6 +147,12 @@ export function createGoogleAuthClient({
               resolve({ ok: false, error: authErrorMessage(response.error) });
               return;
             }
+            if (lacksSheetsPermission(response.scope)) {
+              shouldAskWhichAccount = true;
+              resolve({ ok: false, error: MISSING_PERMISSION });
+              return;
+            }
+            shouldAskWhichAccount = false;
             const expiresInSeconds = response.expires_in ?? 3600;
             const lifetimeMs = Math.max(
               0,
@@ -148,7 +168,9 @@ export function createGoogleAuthClient({
             resolve({ ok: false, error: authErrorMessage(error.type) });
           },
         });
-        tokenClient.requestAccessToken();
+        tokenClient.requestAccessToken(
+          shouldAskWhichAccount ? { prompt: "select_account" } : undefined,
+        );
       });
     },
   };

@@ -10,7 +10,7 @@ import {
 export const BALANCE_HISTORY_TAB = "Balance History";
 
 const GOOGLE_SHEETS_URL =
-  /^https:\/\/docs\.google\.com\/spreadsheets\/d\/([a-zA-Z0-9_-]{10,})(?:\/|$|\?|#)/;
+  /^https:\/\/docs\.google\.com\/spreadsheets\/(?:u\/\d+\/)?d\/([a-zA-Z0-9_-]{10,})(?:\/|$|\?|#)/;
 const BARE_SPREADSHEET_ID = /^[a-zA-Z0-9_-]{10,}$/;
 
 export function extractSpreadsheetId(input: string): string | null {

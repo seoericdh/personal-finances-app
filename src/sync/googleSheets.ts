@@ -46,7 +46,7 @@ async function fetchValues(
     return {
       ok: false,
       error: classifySyncError(response.status, body, tabName),
-      unauthorized: response.status === 401,
+      unauthorized: [401, 403, 404].includes(response.status),
     };
   }
 

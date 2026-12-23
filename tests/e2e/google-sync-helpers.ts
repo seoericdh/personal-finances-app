@@ -3,7 +3,7 @@ import path from "node:path";
 import type { Page } from "@playwright/test";
 
 export type FakeAuthResponse =
-  | { kind: "token"; accessToken: string; expiresIn?: number }
+  | { kind: "token"; accessToken: string; expiresIn?: number; scope?: string }
   | { kind: "cancel" }
   | { kind: "popup-blocked" };
 
@@ -84,6 +84,7 @@ export async function installGoogleSyncMock(
                       config.callback({
                         access_token: next.accessToken,
                         expires_in: next.expiresIn ?? 3600,
+                        scope: next.scope,
                       });
                     } else if (next.kind === "cancel") {
                       if (config.error_callback) {

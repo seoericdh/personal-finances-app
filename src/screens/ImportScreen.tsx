@@ -10,7 +10,14 @@ export type SyncOutcome =
   | { ok: true; counts: ImportCounts; transactions: ImportOutcome }
   | { ok: false; error: string };
 
+export type ImportResults = {
+  balances: ImportOutcome | null;
+  transactions: ImportOutcome | null;
+};
+
 type ImportScreenProps = {
+  results: ImportResults;
+  onResults: (results: ImportResults) => void;
   googleClientId: string;
   syncSettings: SyncSettings | null;
   timeZone: string;
@@ -48,12 +55,12 @@ export function ImportScreen({
   onSyncSheet,
   onImportFile,
   onImportTransactions,
+  results,
+  onResults,
 }: ImportScreenProps) {
+  const { balances: outcome, transactions: transactionOutcome } = results;
   const [sheetInput, setSheetInput] = useState("");
   const [connectError, setConnectError] = useState<string | null>(null);
-  const [outcome, setOutcome] = useState<ImportOutcome | null>(null);
-  const [transactionOutcome, setTransactionOutcome] =
-    useState<ImportOutcome | null>(null);
 
   function handleConnectSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -78,12 +85,13 @@ export function ImportScreen({
     setConnectError(null);
     const synced = await onSyncSheet();
     if (synced.ok) {
-      setOutcome({ ok: true, counts: synced.counts });
-      setTransactionOutcome(synced.transactions);
+      onResults({
+        balances: { ok: true, counts: synced.counts },
+        transactions: synced.transactions,
+      });
       return;
     }
-    setTransactionOutcome(null);
-    setOutcome(synced);
+    onResults({ balances: synced, transactions: null });
   }
 
   async function handleFileChosen(event: ChangeEvent<HTMLInputElement>) {
@@ -94,8 +102,8 @@ export function ImportScreen({
     }
     const text = await file.text();
     input.value = "";
-    setTransactionOutcome(null);
-    setOutcome(await onImportFile(text));
+    const imported = await onImportFile(text);
+    onResults({ balances: imported, transactions: null });
   }
 
   async function handleTransactionsChosen(
@@ -108,8 +116,8 @@ export function ImportScreen({
     }
     const text = await file.text();
     input.value = "";
-    setOutcome(null);
-    setTransactionOutcome(await onImportTransactions(text));
+    const imported = await onImportTransactions(text);
+    onResults({ balances: null, transactions: imported });
   }
 
   const hasClientId = googleClientId.trim().length > 0;

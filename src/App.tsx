@@ -1,4 +1,9 @@
-import { changedRecords, withRecord } from "./storage/changedRecords";
+import { useLatestState } from "./storage/useLatestState";
+import {
+  changedRecords,
+  keepChangesSince,
+  withRecord,
+} from "./storage/changedRecords";
 import { useEffect, useRef, useState } from "react";
 import { listAccounts } from "./balances/accounts";
 import { mergeBalances } from "./balances/mergeBalances";
@@ -28,6 +33,7 @@ import {
 import {
   ImportScreen,
   type ImportOutcome,
+  type ImportResults,
   type SyncOutcome,
 } from "./screens/ImportScreen";
 import { OverviewScreen } from "./screens/OverviewScreen";
@@ -54,13 +60,23 @@ const tabs = [
 
 type TabId = (typeof tabs)[number]["id"];
 
+const NO_IMPORT_RESULTS: ImportResults = {
+  balances: null,
+  transactions: null,
+};
+
 const TIME_ZONE = Intl.DateTimeFormat().resolvedOptions().timeZone;
 const GOOGLE_CLIENT_ID = (import.meta.env.VITE_GOOGLE_CLIENT_ID ?? "").trim();
 
 export function App() {
   const [selectedTab, setSelectedTab] = useState<TabId>("overview");
-  const [balances, setBalances] = useState<Balance[] | null>(null);
-  const [transactions, setTransactions] = useState<Transaction[] | null>(null);
+  const [balances, updateBalances, latestBalances] = useLatestState<
+    Balance[] | null
+  >(null);
+  const [transactions, updateTransactions, latestTransactions] = useLatestState<
+    Transaction[] | null
+  >(null);
+  const [importResults, setImportResults] = useState(NO_IMPORT_RESULTS);
   const [events, setEvents] = useState<SpendingEvent[] | null>(null);
   const [eventTags, setEventTags] = useState<EventTag[]>([]);
   const [manualEntries, setManualEntries] = useState<ManualEntry[]>([]);
@@ -92,21 +108,26 @@ export function App() {
         loadedTags,
         loadedEntries,
       ]) => {
-        setBalances(loadedBalances);
-        setTransactions(loadedTransactions);
+        updateBalances(() => loadedBalances);
+        updateTransactions(() => loadedTransactions);
         setEvents(loadedEvents);
         setEventTags(loadedTags);
         setManualEntries(loadedEntries);
       },
       () => setStorageFailed(true),
     );
-  }, []);
+  }, [updateBalances, updateTransactions]);
 
   async function persistMergedBalances(
     incoming: Balance[],
+    atStart = latestBalances.current ?? [],
   ): Promise<ImportOutcome> {
-    const merged = mergeBalances(balances ?? [], incoming);
-    const changes = changedRecords(balances ?? [], merged.balances);
+    const latest = latestBalances.current ?? [];
+    const merged = mergeBalances(
+      latest,
+      keepChangesSince(atStart, latest, incoming, (balance) => balance.key),
+    );
+    const changes = changedRecords(latest, merged.balances);
     try {
       await saveBalances(changes);
     } catch {
@@ -115,7 +136,7 @@ export function App() {
         error: "The balances could not be saved in this browser.",
       };
     }
-    setBalances((current) => mergeBalances(current ?? [], changes).balances);
+    updateBalances((current) => mergeBalances(current ?? [], changes).balances);
     return { ok: true, counts: merged.counts };
   }
 
@@ -129,9 +150,14 @@ export function App() {
 
   async function persistMergedTransactions(
     incoming: Transaction[],
+    atStart = latestTransactions.current ?? [],
   ): Promise<ImportOutcome> {
-    const merged = mergeTransactions(transactions ?? [], incoming);
-    const changes = changedRecords(transactions ?? [], merged.transactions);
+    const latest = latestTransactions.current ?? [];
+    const merged = mergeTransactions(
+      latest,
+      keepChangesSince(atStart, latest, incoming, (item) => item.id),
+    );
+    const changes = changedRecords(latest, merged.transactions);
     try {
       await saveTransactions(changes);
     } catch {
@@ -140,7 +166,7 @@ export function App() {
         error: "The transactions could not be saved in this browser.",
       };
     }
-    setTransactions(
+    updateTransactions(
       (current) => mergeTransactions(current ?? [], changes).transactions,
     );
     return { ok: true, counts: merged.counts };
@@ -157,6 +183,7 @@ export function App() {
   async function syncTransactions(
     spreadsheetId: string,
     accessToken: string,
+    atStart: Transaction[],
   ): Promise<ImportOutcome> {
     const fetched = await fetchTransactions(spreadsheetId, accessToken);
     if (!fetched.ok) {
@@ -168,7 +195,7 @@ export function App() {
         error: `Transactions were not synced. ${fetched.error}`,
       };
     }
-    return persistMergedTransactions(fetched.transactions);
+    return persistMergedTransactions(fetched.transactions, atStart);
   }
 
   async function persistEvent(changed: SpendingEvent): Promise<string | null> {
@@ -298,6 +325,8 @@ export function App() {
     }
 
     setIsSyncing(true);
+    const balancesAtStart = latestBalances.current ?? [];
+    const transactionsAtStart = latestTransactions.current ?? [];
     try {
       const tokenResult = await authClientRef.current.getAccessToken();
       if (!tokenResult.ok) {
@@ -315,7 +344,10 @@ export function App() {
         return { ok: false, error: fetched.error };
       }
 
-      const outcome = await persistMergedBalances(fetched.balances);
+      const outcome = await persistMergedBalances(
+        fetched.balances,
+        balancesAtStart,
+      );
       if (!outcome.ok) {
         return outcome;
       }
@@ -329,6 +361,7 @@ export function App() {
       const transactionsOutcome = await syncTransactions(
         syncSettings.spreadsheetId,
         tokenResult.accessToken,
+        transactionsAtStart,
       );
       return {
         ok: true,
@@ -407,6 +440,8 @@ export function App() {
               syncSettings={syncSettings}
               timeZone={TIME_ZONE}
               isSyncing={isSyncing}
+              results={importResults}
+              onResults={setImportResults}
               onConnectSheet={handleConnectSheet}
               onDisconnectSheet={handleDisconnectSheet}
               onSyncSheet={handleSyncSheet}

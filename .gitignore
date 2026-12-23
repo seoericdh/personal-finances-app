@@ -18,3 +18,7 @@ mailbox/to-claude/
 mailbox/reviews/
 mailbox/archive/
 mailbox/.state/
+
+# Saved events files hold personal spending. Made-up test files go in tests/fixtures/.
+events-backup-*.json
+!tests/fixtures/events-backup-*.json
