@@ -11,6 +11,7 @@ node_modules/
 !tests/fixtures/*.csv
 
 dist/
+dist-pwa/
 test-results/
 playwright-report/
 mailbox/to-agy/

@@ -1,8 +1,8 @@
 # Personal Finances App
 
-A net worth tracker that runs in your browser. Import your balances from [Tiller](https://www.tillerhq.com/), and see your net worth today, how it changed since last month, and a daily chart of it over time. Open any account to see its own daily balance.
+A net worth tracker that runs in your browser and installs as an app. Import your balances from [Tiller](https://www.tillerhq.com/), and see your net worth today, how it changed since last month, and a daily chart of it over time. Open any account to see its own daily balance.
 
-Your financial data never leaves your device. The app has no server, contacts Google only when you click Sync on the Import tab, and keeps imported balances in your browser's own storage.
+Your financial data never leaves your device. The app has no server of its own (GitHub Pages only hands out its files), contacts Google only when you click Sync on the Import tab, and keeps imported balances in your browser's own storage.
 
 This repository and its website are public. All figures in the tests, fixtures and screenshots are made up. Never commit a real export.
 
@@ -14,13 +14,40 @@ This repository and its website are public. All figures in the tests, fixtures a
 - **Events:** keeps a running tally of spending for something specific, such as a wedding. Tag imported transactions to an event, log spending by hand, and set an optional budget. Refunds reduce the total. Events are separate from net worth.
 - Amounts are shown in whole dollars.
 
-## Run the app
+## Install the app
+
+The app is published at https://seoericdh.github.io/personal-finances-app/.
+
+1. Open that address in Chrome.
+2. Click the install icon at the right of the address bar.
+
+It then opens in its own window from the Dock or Launchpad, and works without a connection. Only Sync needs one. A new version downloads in the background and starts the next time you open the app after closing all its windows.
+
+### Move your data from the local address
+
+The browser keeps data separately for each address, so the published app starts empty.
+
+1. In the local app, open **Events** and choose **Save events to a file**.
+2. In the published app, open **Events**, choose **Restore from a file** and pick that file.
+3. Open **Import**, paste your sheet URL, click **Connect sheet**, then **Sync from Google Sheets**. If you import CSV files instead, choose your balance and transaction files again.
+
+### Publishing
+
+Each push to `main` runs the tests, then builds and publishes the app. If a test fails, the published version stays as it was. It needs these settings once:
+
+- In the GitHub repository, **Settings → Pages → Source**: **GitHub Actions**.
+- **Settings → Secrets and variables → Actions → Variables**: `VITE_GOOGLE_CLIENT_ID`, your OAuth Client ID.
+- In Google Cloud Console, add `https://seoericdh.github.io` under **Authorized JavaScript origins**.
+
+Every site under `seoericdh.github.io` shares browser storage, so publish only code you trust there.
+
+## Run it locally for development
 
 1. `npm install`
 2. `npx playwright install chromium` (once, downloads the test browser)
 3. `npm run dev`, then open http://localhost:5173
 
-Always open the app at this exact address. The browser keeps the saved balances separately for each address, so a different address or port shows no data. The dev server refuses to start on another port for this reason.
+Always open the local app at this exact address. The browser keeps the saved balances separately for each address, so a different address or port shows no data. The dev server refuses to start on another port for this reason.
 
 ## Import your balances
 
@@ -94,7 +121,7 @@ The app was planned with [OpenSpec](https://github.com/Fission-AI/OpenSpec): agr
 - `npm run test:e2e`: runs the Playwright browser tests
 - `npm run typecheck`: checks the TypeScript types
 - A Claude Code hook (`.claude/hooks/check-file.sh`) formats and lints the code files Claude edits, and sends any lint errors back to Claude to fix
-- A second hook (`.claude/hooks/on-stop.sh`) runs when Claude tries to finish. It runs the unit tests and the browser tests, and blocks Claude if any test fails. Then it sends any pending review request to Antigravity, a second coding agent. See the [review mailbox](mailbox/PROTOCOL.md). Stop `npm run dev` first, because the browser tests need port 5173.
+- A second hook (`.claude/hooks/on-stop.sh`) runs when Claude tries to finish. If the code has changed since the tests last passed, it runs the unit tests and the browser tests, and blocks Claude if any test fails. Changes to documents alone do not run them. Then it sends any pending review request to Antigravity, a second coding agent. See the [review mailbox](mailbox/PROTOCOL.md). Stop `npm run dev` first, because the browser tests need port 5173.
 - A git pre-commit hook (`.githooks/pre-commit`) scans staged changes with [gitleaks](https://github.com/gitleaks/gitleaks) and blocks the commit if it finds a secret. Install it once with `brew install gitleaks`.
 - `npm run scan-secrets`: scans the whole git history for secrets
 

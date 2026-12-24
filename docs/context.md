@@ -82,6 +82,7 @@ Known risks:
 - **2026-12-21, items in whole dollars:** event items and totals are shown in whole dollars, like the rest of the app, so a list can differ from the total by a dollar of rounding.
 - **2026-12-21, transactions import:** transactions come from the Tiller Transactions tab by CSV or Sync, kept once by Transaction ID. A problem with the Transactions tab never stops balances from saving.
 - **2026-12-21, where events live:** events, tags and hand-logged entries stay in the browser only. A backup file holds them without transaction details, and restoring replaces what is there after confirmation.
+- **2026-12-24, installable app:** the app is published on GitHub Pages and installed from Chrome as a PWA. Data still stays in the browser. A native desktop app was rejected because Google blocks sign-in inside embedded windows.
 
 ## Open questions
 
