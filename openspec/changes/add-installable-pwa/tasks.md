@@ -21,5 +21,5 @@
 
 - [x] 4.1 Owner adds the new authorized origin in Google Cloud Console; verify it is listed
 - [x] 4.2 Set the repository variable and switch the Pages source to GitHub Actions; verify with `gh`
-- [ ] 4.3 Push to `main`; verify the workflow succeeds and a screenshot of the published address shows the app
+- [x] 4.3 Push to `main`; verify the workflow succeeds and a screenshot of the published address shows the app
 - [ ] 4.4 Owner installs the app, syncs and restores events; verify the owner confirms the Dock icon opens it with their data
