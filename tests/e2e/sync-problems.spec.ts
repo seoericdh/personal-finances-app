@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import { installGoogleSyncMock } from "./google-sync-helpers";
-import { importFixture } from "./helpers";
+import { importFixture, importTransactionsFixture } from "./helpers";
 
 const SHEET_URL =
   "https://docs.google.com/spreadsheets/d/1TestSheetIdExample0001/edit";
@@ -108,4 +108,86 @@ test("balances uploaded during a sync are not counted as added again", async ({
   await expect(result.getByTestId("import-unchanged")).toHaveText("3");
   await result.scrollIntoViewIfNeeded();
   await page.screenshot({ path: testInfo.outputPath("counts.png") });
+});
+
+test("after the transactions tab is denied, the next sync signs in again", async ({
+  page,
+}, testInfo) => {
+  const mock = await installGoogleSyncMock(page, {
+    transactions: [
+      { kind: "error", status: 403 },
+      { kind: "fixture", fileName: "valid-transactions.json" },
+    ],
+  });
+  await connectSheet(page);
+  await syncButton(page).click();
+  await expect(page.getByTestId("transactions-message")).toContainText(
+    /denied access/,
+  );
+
+  await syncButton(page).click();
+
+  await expect(page.getByTestId("transactions-result")).toBeVisible();
+  expect(await mock.getAuthRequests()).toHaveLength(2);
+  await page.getByTestId("transactions-result").scrollIntoViewIfNeeded();
+  await page.screenshot({
+    path: testInfo.outputPath("transactions-signed-in-again.png"),
+  });
+});
+
+test("a transaction corrected during a sync is kept", async ({
+  page,
+}, testInfo) => {
+  await installGoogleSyncMock(page, {
+    sheets: [
+      {
+        kind: "fixture",
+        fileName: "valid-three-accounts.json",
+        delayMs: 2000,
+      },
+    ],
+  });
+  await page.goto("/");
+  await importTransactionsFixture(page, "transactions-valid.csv");
+  await expect(page.getByTestId("transactions-result")).toBeVisible();
+  await connectSheet(page);
+  await syncButton(page).click();
+  await expect(syncButton(page)).toBeDisabled();
+  await importTransactionsFixture(page, "transactions-corrected.csv");
+  await expect(syncButton(page)).toBeDisabled();
+  await expect(syncButton(page)).toBeEnabled({ timeout: 10000 });
+
+  await page.reload();
+  await importTransactionsFixture(page, "transactions-corrected.csv");
+
+  await expect(page.getByTestId("transactions-updated")).toHaveText("0");
+  await page.getByTestId("transactions-result").scrollIntoViewIfNeeded();
+  await page.screenshot({
+    path: testInfo.outputPath("transaction-correction-kept.png"),
+  });
+});
+
+test("a file rejected during a sync is still reported afterwards", async ({
+  page,
+}, testInfo) => {
+  await installGoogleSyncMock(page, {
+    sheets: [
+      {
+        kind: "fixture",
+        fileName: "valid-three-accounts.json",
+        delayMs: 2000,
+      },
+    ],
+  });
+  await connectSheet(page);
+  await syncButton(page).click();
+  await expect(syncButton(page)).toBeDisabled();
+  await importFixture(page, "missing-balance-column.csv");
+  await expect(page.getByRole("alert")).toBeVisible();
+  await expect(syncButton(page)).toBeEnabled({ timeout: 10000 });
+
+  await expect(page.getByTestId("balances-result")).toBeVisible();
+  await expect(page.getByRole("alert")).toContainText(/was not imported/);
+  await page.getByRole("alert").scrollIntoViewIfNeeded();
+  await page.screenshot({ path: testInfo.outputPath("file-error-kept.png") });
 });

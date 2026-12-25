@@ -13,11 +13,12 @@ export type SyncOutcome =
 export type ImportResults = {
   balances: ImportOutcome | null;
   transactions: ImportOutcome | null;
+  rejectedDuringSync: string | null;
 };
 
 type ImportScreenProps = {
   results: ImportResults;
-  onResults: (results: ImportResults) => void;
+  onResults: (change: (previous: ImportResults) => ImportResults) => void;
   googleClientId: string;
   syncSettings: SyncSettings | null;
   timeZone: string;
@@ -58,7 +59,11 @@ export function ImportScreen({
   results,
   onResults,
 }: ImportScreenProps) {
-  const { balances: outcome, transactions: transactionOutcome } = results;
+  const {
+    balances: outcome,
+    transactions: transactionOutcome,
+    rejectedDuringSync,
+  } = results;
   const [sheetInput, setSheetInput] = useState("");
   const [connectError, setConnectError] = useState<string | null>(null);
 
@@ -83,15 +88,32 @@ export function ImportScreen({
 
   async function handleSyncClick() {
     setConnectError(null);
+    onResults((previous) => ({ ...previous, rejectedDuringSync: null }));
     const synced = await onSyncSheet();
-    if (synced.ok) {
-      onResults({
-        balances: { ok: true, counts: synced.counts },
-        transactions: synced.transactions,
-      });
+    onResults((previous) => ({
+      ...previous,
+      balances: synced.ok ? { ok: true, counts: synced.counts } : synced,
+      transactions: synced.ok ? synced.transactions : null,
+    }));
+  }
+
+  function showFileResult(
+    imported: ImportOutcome,
+    slot: "balances" | "transactions",
+  ) {
+    if (!imported.ok && isSyncing) {
+      onResults((previous) => ({
+        ...previous,
+        rejectedDuringSync: imported.error,
+      }));
       return;
     }
-    onResults({ balances: synced, transactions: null });
+    onResults(() => ({
+      balances: null,
+      transactions: null,
+      rejectedDuringSync: null,
+      [slot]: imported,
+    }));
   }
 
   async function handleFileChosen(event: ChangeEvent<HTMLInputElement>) {
@@ -103,7 +125,7 @@ export function ImportScreen({
     const text = await file.text();
     input.value = "";
     const imported = await onImportFile(text);
-    onResults({ balances: imported, transactions: null });
+    showFileResult(imported, "balances");
   }
 
   async function handleTransactionsChosen(
@@ -117,7 +139,7 @@ export function ImportScreen({
     const text = await file.text();
     input.value = "";
     const imported = await onImportTransactions(text);
-    onResults({ balances: null, transactions: imported });
+    showFileResult(imported, "transactions");
   }
 
   const hasClientId = googleClientId.trim().length > 0;
@@ -241,6 +263,11 @@ export function ImportScreen({
         </label>
       </section>
 
+      {rejectedDuringSync && (
+        <p role="alert" className="import-error">
+          Your uploaded file was not imported. {rejectedDuringSync}
+        </p>
+      )}
       {outcome && !outcome.ok && (
         <p role="alert" className="import-error">
           {outcome.error}

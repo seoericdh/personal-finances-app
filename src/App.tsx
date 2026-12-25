@@ -63,6 +63,7 @@ type TabId = (typeof tabs)[number]["id"];
 const NO_IMPORT_RESULTS: ImportResults = {
   balances: null,
   transactions: null,
+  rejectedDuringSync: null,
 };
 
 const TIME_ZONE = Intl.DateTimeFormat().resolvedOptions().timeZone;

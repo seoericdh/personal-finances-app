@@ -65,3 +65,32 @@ test.each([0, 1, 12])(
     ).toBe("1TestSheetIdExample0001");
   },
 );
+
+test("reads the ID from an older Google Workspace link", () => {
+  expect(
+    extractSpreadsheetId(
+      "https://docs.google.com/a/example.com/spreadsheets/d/1TestSheetIdExample0001/edit",
+    ),
+  ).toBe("1TestSheetIdExample0001");
+});
+
+test("a cancelled sign-in still asks which account the next time", async () => {
+  const prompts: Array<string | undefined> = [];
+  const auth = createGoogleAuthClient({
+    clientId: "test-client-id",
+    loadOAuth2: async () => ({
+      initTokenClient: (config) => ({
+        requestAccessToken(override) {
+          prompts.push(override?.prompt);
+          config.error_callback?.({ type: "popup_closed" });
+        },
+      }),
+    }),
+  });
+
+  auth.clearToken();
+  await auth.getAccessToken();
+  await auth.getAccessToken();
+
+  expect(prompts).toEqual(["select_account", "select_account"]);
+});
